@@ -1,0 +1,14 @@
+apiVersion: 1
+
+providers:
+  - name: Bluesky Dashboards
+    orgId: 1
+    folder: Bluesky Intelligence
+    folderUid: bluesky-folder
+    type: file
+    disableDeletion: true
+    updateIntervalSeconds: 30
+    allowUiUpdates: false
+    options:
+      path: /etc/grafana/provisioning/dashboards
+      foldersFromFilesStructure: false

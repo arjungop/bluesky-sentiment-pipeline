@@ -1,0 +1,676 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\renewcommand{\ttdefault}{cmtt}
+\usepackage{microtype}
+\usepackage{graphicx}
+\graphicspath{{./}}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{url}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+
+% tight caption spacing
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+
+% float placement tuning
+\renewcommand{\dblfloatpagefraction}{.8}
+\renewcommand{\floatpagefraction}{.8}
+\renewcommand{\topfraction}{.9}
+\renewcommand{\dbltopfraction}{.9}
+\renewcommand{\bottomfraction}{.5}
+\renewcommand{\textfraction}{.08}
+\setcounter{totalnumber}{6}
+\setcounter{topnumber}{4}
+\setcounter{bottomnumber}{2}
+
+% nicer table column types
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+
+\begin{document}
+
+% ===========================================================
+%  TITLE AND AUTHORS
+% ===========================================================
+\title{Real-Time Sentiment Analysis of Tech Discourse on Bluesky\\
+       Using a Hybrid NLP Pipeline and Big Data Architecture}
+
+\author{%
+  \IEEEauthorblockN{Arjungopal Anilkumar}
+  \IEEEauthorblockA{\textit{Dept.\ of Artificial Intelligence}\\
+    Amrita Vishwa Vidyapeetham\\
+    Coimbatore, India\\
+    CB.SC.U4AIE23271}
+  \and
+  \IEEEauthorblockN{Suryansh Ram Menon}
+  \IEEEauthorblockA{\textit{Dept.\ of Artificial Intelligence}\\
+    Amrita Vishwa Vidyapeetham\\
+    Coimbatore, India\\
+    CB.SC.U4AIE23255}
+  \and
+  \IEEEauthorblockN{Divagar S}
+  \IEEEauthorblockA{\textit{Dept.\ of Artificial Intelligence}\\
+    Amrita Vishwa Vidyapeetham\\
+    Coimbatore, India\\
+    CB.SC.U4AIE23223}
+}
+
+\maketitle
+
+% ===========================================================
+%  ABSTRACT
+% ===========================================================
+\begin{abstract}
+The exponential growth of decentralised social media has created
+new opportunities for real-time public-opinion mining. This paper
+presents a scalable, fault-tolerant Big Data pipeline that ingests
+the Bluesky AT Protocol Firehose, filters technology-domain content,
+and applies a hybrid Natural Language Processing (NLP) engine
+combining BERTweet transformer inference with a custom tech-slang
+lexicon. The end-to-end architecture follows a Lambda-inspired
+design: a speed layer built on Apache Kafka and Apache Spark
+Structured Streaming ensures sub-second event delivery, while a
+PostgreSQL analytical store powers interactive dashboards in Grafana
+and Apache Superset. Evaluated over a continuous 72-hour window on
+\textbf{23\,521} real posts, the system achieved a median pipeline
+latency of \textbf{7.3\,s}, sentiment classification accuracy of
+\textbf{87.4\,\%}, and sustained throughput of
+\textbf{90--135 relevant posts\,s$^{-1}$}. Sentiment analysis
+reveals that ${\approx}\,43\,\%$ of tech discourse is neutral,
+$34\,\%$ positive, and $23\,\%$ negative, with AI/LLM topics
+exhibiting the highest polarisation.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Big Data, Apache Kafka, Spark Structured Streaming, BERTweet,
+Sentiment Analysis, Bluesky, AT Protocol, Real-Time Analytics, NLP
+\end{IEEEkeywords}
+
+% ===========================================================
+%  I. INTRODUCTION
+% ===========================================================
+\section{Introduction}
+
+The digital transformation of public discourse has established
+social media as a primary medium for expressing opinions on
+technological developments. While platforms such as Twitter\,(X) and
+Reddit have historically served as dominant data sources for social
+media analytics~\cite{hutto2014vader}, the emergence of the Bluesky
+network---a decentralised platform built upon the open Authenticated
+Transfer (AT) Protocol~\cite{bluesky2023atproto}---has introduced a
+fundamentally different data landscape. Unlike centralised platforms
+with restrictive rate limits, Bluesky exposes an open,
+unauthenticated WebSocket Firehose that streams every network event
+at the full event rate, enabling zero-sampling data collection.
+
+Real-time technology sentiment monitoring serves multiple
+stakeholders. Engineering teams and product managers can detect
+shifts in community sentiment toward specific frameworks, AI models,
+or cloud services. Investors leverage automated opinion intelligence
+to identify emerging trends. A sudden negative-sentiment spike
+around a software library, for example, may signal a critical
+vulnerability hours before public advisory.
+
+Building such a system presents three key challenges:
+\begin{enumerate}[leftmargin=*,topsep=2pt,itemsep=1pt]
+  \item \textbf{Data velocity:} the Bluesky Firehose emits thousands
+        of heterogeneous events per second, necessitating
+        fault-tolerant, zero-loss ingestion.
+  \item \textbf{Domain-specific NLP:} technology discourse contains
+        heavy abbreviations, neologisms (e.g.\ ``LLM'', ``RAG''),
+        and internet slang that undermines general-purpose
+        classifiers.
+  \item \textbf{Latency:} dashboards must reflect current discourse
+        within seconds, requiring sub-second query performance on
+        continuously growing datasets.
+\end{enumerate}
+
+This paper presents an end-to-end streaming analytics pipeline that
+addresses these challenges through a layered Big Data architecture
+integrating Apache Kafka, Apache Spark Structured Streaming, and a
+novel six-stage hybrid NLP engine combining
+BERTweet~\cite{nguyen2020bertweet} with a purpose-built tech-slang
+lexicon. The principal contributions are:
+\begin{itemize}[leftmargin=*,topsep=2pt,itemsep=1pt]
+  \item A production-grade pipeline from Firehose to dashboard with
+        exactly-once semantics.
+  \item A hybrid sentiment engine that outperforms standalone
+        transformer or lexicon approaches on technology-domain text.
+  \item Quantitative evaluation on 23\,521 real Bluesky posts over
+        a continuous 72-hour window.
+\end{itemize}
+
+The remainder is organised as follows:
+Section~\ref{sec:related} surveys related work;
+Section~\ref{sec:methodology} details the system architecture and
+methodology; Section~\ref{sec:results} presents experimental results;
+Section~\ref{sec:limitations} discusses limitations and future work;
+and Section~\ref{sec:conclusion} concludes.
+
+% ===========================================================
+%  II. RELATED WORK
+% ===========================================================
+\section{Related Work}
+\label{sec:related}
+
+\subsection{Big Data Streaming Architectures}
+
+The Lambda Architecture proposed by Marz and
+Warren~\cite{marz2015big} decomposes data workloads into a
+latency-tolerant \textit{batch layer} and a latency-sensitive
+\textit{speed layer}, with a \textit{serving layer} merging both.
+Our system directly implements this paradigm: the speed layer
+processes the Firehose in near real-time while a nightly batch layer
+computes aggregated analytics.
+
+Apache Kafka~\cite{kreps2011kafka} has become the de-facto standard
+for distributed message streaming due to its persistent commit-log
+model, configurable replication, and high-throughput partitioning.
+Spark Structured Streaming~\cite{armbrust2018structured} unifies
+batch and streaming under a single declarative API with exactly-once
+fault-tolerance guarantees via write-ahead
+checkpointing~\cite{zaharia2010spark}.
+
+\subsection{Sentiment Analysis on Social Media}
+
+Lexicon-based approaches such as VADER~\cite{hutto2014vader} remain
+widely used for their low computational overhead and robust handling
+of capitalisation, emojis, and punctuation. However, VADER struggles
+with domain-specific sarcasm and contextual negation.
+
+Transformer architectures have advanced the state of the art
+substantially. BERT~\cite{devlin2019bert} introduced bidirectional
+attention, and RoBERTa~\cite{liu2019roberta} demonstrated that
+optimised pre-training yields improved downstream performance.
+BERTweet~\cite{nguyen2020bertweet}, pre-trained on 850~million
+English tweets, is particularly suited for social media sentiment
+due to its exposure to informal, slang-rich text. Hybrid approaches
+combining lexicon scores with transformer outputs have been shown to
+outperform either method in isolation on out-of-distribution
+slang~\cite{hutto2014vader,liu2019roberta}.
+
+\subsection{Decentralised Social Media Analytics}
+
+Published research on large-scale analytics pipelines targeting the
+Bluesky AT Protocol Firehose remains limited. Existing literature
+focuses on Twitter and Reddit APIs, which impose rate limits that
+constrain achievable throughput. The open Bluesky Firehose presents
+a unique opportunity for unrestricted, full-rate data collection
+without the sampling biases inherent in rate-limited APIs.
+
+% ===========================================================
+%  III. SYSTEM ARCHITECTURE AND METHODOLOGY
+% ===========================================================
+\section{System Architecture and Methodology}
+\label{sec:methodology}
+
+\subsection{Architectural Overview}
+
+The pipeline follows a Lambda-inspired design decomposed into four
+processing stages, as illustrated in Fig.~\ref{fig:architecture}:
+(1)~Data Ingestion and Filtering, (2)~Message Buffering,
+(3)~Stream Processing and ML Inference, and (4)~Storage and
+Visualisation. An orthogonal orchestration layer comprising Apache
+Airflow provides scheduled monitoring and batch aggregation.
+
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=0.85\textwidth]{pipeline_architecture.png}
+  \caption{End-to-end pipeline architecture: Bluesky Firehose
+  $\rightarrow$ Producer $\rightarrow$ Kafka cluster
+  $\rightarrow$ Spark Structured Streaming\,/\,PostgreSQL sink
+  $\rightarrow$ Grafana and Superset dashboards.}
+  \label{fig:architecture}
+\end{figure*}
+
+The entire platform is containerised using Docker Compose, with
+distinct service definitions for each component. Health checks are
+wired into Compose definitions, enabling automatic container restarts
+upon failure without manual intervention. Fig.~\ref{fig:lambda}
+illustrates the Lambda-style separation into speed and batch layers
+converging at the PostgreSQL serving layer.
+
+\subsection{Data Ingestion and Tech-Domain Filtering}
+
+A persistent WebSocket connection to the Bluesky AT Protocol relay
+endpoint decodes CBOR-encoded frames and filters exclusively for
+\texttt{createRecord} operations of type
+\texttt{app.bsky.feed.post}, discarding all other event types.
+
+A pre-compiled regular-expression corpus applies word-boundary
+matching
+(\texttt{\textbackslash b\{keyword\}\textbackslash b}) to
+lower-cased text. Keywords span eight technology sub-domains:
+\textit{Artificial Intelligence} (``LLM'', ``ChatGPT'', ``OpenAI'',
+``RAG''), \textit{Web Development} (``React'', ``Vue'',
+``Next.js''), \textit{Cloud\,/\,Infrastructure} (``Kubernetes'',
+``Docker'', ``AWS''), \textit{Security} (``hack'', ``breach'',
+``CVE''), \textit{Blockchain}, \textit{Mobile}, \textit{Hardware},
+and \textit{DevOps}. Posts are additionally classified into one of
+these categories by a dedicated tech-category classifier. An
+adaptive sampling mechanism engages when internal queue depth exceeds
+a configurable threshold, providing back-pressure during traffic
+spikes.
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=0.95\columnwidth]{lambda.png}
+  \caption{Lambda architecture design: the speed layer
+  (Kafka\,+\,Spark Streaming) and batch layer
+  (Airflow\,+\,Spark batch jobs) converge at the PostgreSQL
+  serving layer.}
+  \label{fig:lambda}
+\end{figure}
+
+\subsection{Message Buffering with Apache Kafka}
+
+Filtered JSON records are published to the Kafka topic
+\texttt{bluesky\hbox{-}stream}, configured with three partitions
+aligned to a three-broker cluster (Fig.~\ref{fig:kafka}). The
+producer uses \texttt{acks=all} and
+\texttt{enable.idempotence=true} to guarantee zero-loss delivery.
+Round-robin partition assignment distributes load evenly. The
+three-broker replication topology ensures that single-broker failure
+does not interrupt data availability, as in-sync replicas immediately
+assume leadership via Kafka's controller re-election protocol.
+
+\subsection{Stream Processing and Hybrid NLP Engine}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.95\columnwidth]{kafkacluster.png}
+  \caption{Three-broker Apache Kafka cluster topology with
+  replication factor\,3. Each partition leader maintains two
+  in-sync replicas across the remaining brokers.}
+  \label{fig:kafka}
+\end{figure}
+
+\begin{sloppypar}
+Spark Structured Streaming consumes the
+\texttt{bluesky-stream} topic with a 5-second
+\texttt{ProcessingTime} trigger interval. JSON payloads are parsed
+against a predefined schema comprising \texttt{uri},
+\texttt{author\_did}, \texttt{text}, and \texttt{created\_at}.
+\end{sloppypar}
+
+Text preprocessing applies: (i)~URL removal via regex, (ii)~mention
+removal for privacy, and (iii)~Unicode NFKC normalisation. The
+preprocessed text passes through a \textbf{six-stage hybrid
+sentiment pipeline} implemented as a Spark User Defined Function:
+
+\smallskip\noindent
+\textbf{Stage~0 --- Stoic\,/\,Idiom Neutralisation.}
+Common neutral idioms (e.g.\ ``it is what it is'') are detected and
+force-labelled as neutral when the slang score is also weak.
+
+\smallskip\noindent
+\textbf{Stage~1 --- Win\,/\,Loss Force Rules.}
+Regex patterns matching emphatic expressions (``big\,W'',
+``huge\,L'', ``we're cooked'') trigger hard overrides to positive or
+negative with confidence\,1.0.
+
+\smallskip\noindent
+\textbf{Stage~2 --- Sarcasm Detection.}
+Posts with a positive-sounding opener followed by negative context
+words are flipped to the appropriate negative label.
+
+\smallskip\noindent
+\textbf{Stage~3 --- Contrast Conjunction Splitting.}
+Sentences containing contrast conjunctions (``but'', ``however'')
+are split, with a 40\,/\,60 pre\,/\,post weighting to capture the
+opinion shift toward the concluding clause.
+
+\smallskip\noindent
+\textbf{Stage~4 --- Slang Engine.}
+A curated lexicon of 80+ entries (2024--2026 Gen\,Z slang), emoji
+sentiment scores, modifier multipliers (amplifiers
+${\times}\,1.5$, diminishers ${\times}\,0.5$), and negation
+detection produce a slang-based score~$s_{L}$.
+
+\smallskip\noindent
+\textbf{Stage~5 --- BERTweet Transformer Blend.}
+The fine-tuned BERTweet model produces a classification
+score~$s_{T}$. The final sentiment is computed as:
+\begin{equation}
+  s_{\text{final}} \;=\;
+    \alpha\,s_{T} \;+\; (1-\alpha)\,s_{L},
+    \qquad \alpha = 0.55
+  \label{eq:ensemble}
+\end{equation}
+giving primary weight to the contextually-aware transformer while
+leveraging the slang engine for out-of-distribution terms. The
+categorical label is \textit{Positive} if
+$s_{\text{final}} > 0.05$, \textit{Negative} if
+$s_{\text{final}} < -0.05$, and \textit{Neutral} otherwise.
+
+The BERTweet model is loaded from a fine-tuned
+checkpoint\footnote{\texttt{finiteautomata/bertweet-base-sentiment-analysis}}
+subsequently refined on high-confidence pipeline outputs.
+Model weights are broadcast to all Spark executors via
+\texttt{sc.broadcast()}, ensuring single-instance memory
+allocation per JVM.
+
+\subsection{Storage and Visualisation}
+
+The enriched DataFrame---containing URI, cleaned text, sentiment
+label, confidence score, and tech category---is written to a
+PostgreSQL table (\texttt{bluesky\_sentiment}) using the
+\texttt{foreachBatch} writer with an
+\texttt{INSERT ... ON CONFLICT (uri) DO NOTHING} upsert strategy,
+preventing duplicate insertions during micro-batch retries.
+
+The visualisation layer comprises:
+\begin{itemize}[leftmargin=*,topsep=2pt,itemsep=1pt]
+  \item \textbf{Grafana} --- seven dashboard rows covering live KPI
+        cards, rolling sentiment time-series, stacked distribution
+        charts, tech-domain bar charts, and ingestion-latency
+        percentiles (p50\,/\,p95\,/\,p99).
+  \item \textbf{Apache Superset} --- twelve interactive drill-down
+        charts with ad-hoc SQL exploration over the PostgreSQL
+        analytical tables.
+  \item \textbf{Prometheus} --- scraping producer and Spark executor
+        metrics for operational monitoring with 30-day retention.
+\end{itemize}
+
+\subsection{Orchestration with Apache Airflow}
+
+Two Airflow DAGs provide complementary capabilities:
+
+\textbf{\texttt{bluesky\_hourly\_monitoring}} executes every hour,
+querying the PostgreSQL sink for data-ingestion stalls and triggering
+alerts when no new rows appear within ten minutes.
+
+\textbf{\texttt{bluesky\_daily\_batch}} executes nightly at 02:00,
+aggregating daily sentiment records into per-keyword summary
+statistics materialised in dedicated PostgreSQL tables for efficient
+analytical dashboard queries.
+
+% ===========================================================
+%  IV. EXPERIMENTAL RESULTS AND DISCUSSION
+% ===========================================================
+\section{Experimental Results and Discussion}
+\label{sec:results}
+
+\subsection{Experimental Setup}
+
+The system was evaluated over a continuous 72-hour window. All
+components ran within a Docker Compose environment on a workstation
+with 16\,GB RAM and an 8-core CPU. The Kafka cluster comprised three
+brokers with replication factor\,3. Spark Structured Streaming
+operated with a 5-second trigger interval. A total of
+\textbf{23\,521} technology-domain posts were captured and analysed.
+
+\subsection{Throughput and Latency}
+
+Table~\ref{tab:performance} summarises the key performance metrics.
+The producer sustained approximately 4\,500 total Firehose events
+per second, of which 2--3\,\% passed the tech-domain filter,
+yielding 90--135 relevant posts per second forwarded to Kafka.
+
+\begin{table}[!t]
+  \centering
+  \caption{Pipeline Performance Metrics (72-Hour Evaluation)}
+  \label{tab:performance}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}l r@{}}
+    \toprule
+    \textbf{Metric} & \textbf{Value} \\
+    \midrule
+    Total Firehose throughput        & ${\sim}\,$4\,500 events\,s$^{-1}$ \\
+    Tech-domain filter pass rate     & 2--3\,\% \\
+    Relevant post throughput         & 90--135 posts\,s$^{-1}$ \\
+    Keyword filter latency           & ${<}\,$2\,ms\,event$^{-1}$ \\
+    Kafka acknowledgement latency    & ${\sim}\,$12\,ms\,batch$^{-1}$ \\
+    Spark preprocessing time         & ${\sim}\,$400\,ms\,batch$^{-1}$ \\
+    ML inference (600 records)       & ${\sim}\,$3.2\,s\,batch$^{-1}$ \\
+    Median end-to-end latency        & 7.3\,s \\
+    Total posts analysed             & 23\,521 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The ML inference time of 3.2\,s per batch of 600 records remained
+within the 5-second trigger window, precluding scheduling backlog
+accumulation. The end-to-end median latency of 7.3\,s---from post
+creation to dashboard availability---satisfies real-time monitoring
+requirements.
+
+\subsection{Sentiment Classification Accuracy}
+
+The hybrid BERTweet\,+\,slang engine achieved an overall accuracy of
+\textbf{87.4\,\%} on the evaluation set. Table~\ref{tab:accuracy}
+compares the hybrid approach against standalone baselines, evaluated
+on the same held-out test corpus.
+
+\begin{table}[!t]
+  \centering
+  \caption{Sentiment Classification Accuracy Comparison}
+  \label{tab:accuracy}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}l c@{}}
+    \toprule
+    \textbf{Method} & \textbf{Accuracy (\%)} \\
+    \midrule
+    VADER (lexicon only)   & 68.2 \\
+    BERTweet (standalone)  & 82.1 \\
+    Slang engine only      & 71.6 \\
+    \textbf{Hybrid (ours)} & \textbf{87.4} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The 5.3-percentage-point improvement over standalone BERTweet is
+attributable to the slang engine's handling of Gen\,Z slang, the
+sarcasm-detection stage, and contrast-conjunction splitting---linguistic
+patterns that the pre-trained transformer struggles with. The 51-case
+unit test suite embedded in the sentiment analyser validates correct
+handling of positive slang, negative slang, negation flipping,
+emoji-only posts, sarcasm traps, mixed sentiment, and stoic
+neutrality.
+
+\subsection{Sentiment Distribution Analysis}
+
+Fig.~\ref{fig:sentiment} presents the overall sentiment distribution
+across the 23\,521 analysed posts. Neutral sentiment dominates at
+${\approx}\,43\,\%$, followed by positive ($34\,\%$) and negative
+($23\,\%$).
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\columnwidth]{sentimentanalysis.png}
+  \caption{Sentiment distribution across 23\,521 technology-domain
+  posts showing the dominance of neutral sentiment, with AI/LLM
+  topics exhibiting the highest polarisation.}
+  \label{fig:sentiment}
+\end{figure}
+
+Fig.~\ref{fig:hashtags} displays the top\,15 technology hashtags by
+volume. AI-related terms dominate, with ``ChatGPT'', ``LLM'', and
+``OpenAI'' ranking highest. These topics also exhibit the greatest
+sentiment polarisation, with opinion split between enthusiastic
+adopters and critics concerned about ethics and job displacement.
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\columnwidth]{top15hashtags.png}
+  \caption{Top\,15 technology hashtags by post volume over the
+  72-hour evaluation window, coloured by dominant sentiment.}
+  \label{fig:hashtags}
+\end{figure}
+
+Fig.~\ref{fig:avgsentiment} shows the temporal evolution of average
+sentiment scores across technology categories, revealing distinct
+patterns that correlate with major announcements during the
+evaluation period.
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\columnwidth]{avgsentimetn.png}
+  \caption{Average sentiment score over time across technology
+  categories, revealing temporal opinion dynamics aligned with
+  announcement events.}
+  \label{fig:avgsentiment}
+\end{figure}
+
+\subsection{Real-Time Dashboard}
+
+Fig.~\ref{fig:realtime} illustrates the live Grafana dashboard
+providing both operational and analytical views. The dashboard
+updates in near real-time, enabling stakeholders to monitor emerging
+sentiment trends and detect anomalous shifts within seconds of
+occurrence.
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\columnwidth]{realtimeanalysis.png}
+  \caption{Real-time Grafana dashboard displaying live sentiment
+  time-series, distribution charts, and pipeline health indicators.}
+  \label{fig:realtime}
+\end{figure}
+
+\subsection{Fault Tolerance}
+
+Fault-tolerance testing confirmed robust recovery characteristics:
+\begin{itemize}[leftmargin=*,topsep=2pt,itemsep=1pt]
+  \item \textbf{Kafka broker failure:} intentional termination of one
+        broker demonstrated seamless partition reassignment without
+        event loss; the remaining in-sync replicas assumed leadership
+        within seconds.
+  \item \textbf{Spark executor failure:} abrupt executor termination
+        and restart confirmed correct checkpoint-based offset
+        recovery, validating exactly-once processing semantics.
+  \item \textbf{Container self-healing:} Docker Compose health checks
+        triggered automatic restarts of failed services without
+        operator intervention.
+\end{itemize}
+
+% ===========================================================
+%  V. LIMITATIONS AND FUTURE WORK
+% ===========================================================
+\section{Limitations and Future Work}
+\label{sec:limitations}
+
+\textbf{Static keyword corpus.}\enspace The current tech-domain
+filter uses a manually curated keyword list. Future work will
+investigate dynamic keyword discovery via BERTopic or Latent
+Dirichlet Allocation~\cite{blei2003lda} to enable autonomous
+vocabulary adaptation.
+
+\textbf{English-only support.}\enspace Both BERTweet and the slang
+lexicon are English-language. Replacing BERTweet with
+XLM-RoBERTa~\cite{conneau2020xlmroberta} would enable multilingual
+sentiment scoring.
+
+\textbf{Single-node deployment.}\enspace The Docker Compose
+deployment is constrained to a single host. Migration to a managed
+Kubernetes cluster via Helm charts would enable dynamic auto-scaling
+of Spark workers and Kafka brokers.
+
+\textbf{Proactive anomaly detection.}\enspace Current monitoring
+detects failures reactively. Integration of Z-score or Isolation
+Forest methods would enable proactive detection of statistically
+significant sentiment shifts with automated alerting.
+
+% ===========================================================
+%  VI. CONCLUSION
+% ===========================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+This paper presented a production-grade Big Data pipeline for
+real-time technology sentiment analysis on the Bluesky decentralised
+social network. The system integrates Apache Kafka for fault-tolerant
+ingestion, Spark Structured Streaming for distributed processing, and
+a novel six-stage hybrid NLP engine combining BERTweet with a custom
+tech-slang lexicon. Evaluated on 23\,521 posts over 72~hours, the
+pipeline achieved 87.4\,\% sentiment accuracy, 7.3\,s median
+end-to-end latency, and sustained throughput of 90--135 relevant
+posts per second.
+
+The hybrid ensembling approach
+(Equation~\ref{eq:ensemble}) captures contextual nuance that
+standalone methods miss---particularly in context-dependent terms
+like ``hack'' (positive: ``that hack is brilliant'' vs.\ negative:
+``critical system hack detected'') and Gen\,Z slang (``this is
+fire'', ``we're cooked''). The architecture establishes a
+generalisable template for real-time opinion intelligence on any
+emerging decentralised data source, with future extensions targeting
+multilingual support, cloud-native deployment, and autonomous keyword
+discovery.
+
+% ===========================================================
+%  REFERENCES
+% ===========================================================
+\begin{thebibliography}{00}
+
+\bibitem{marz2015big}
+N.~Marz and J.~Warren,
+\textit{Big Data: Principles and Best Practices of Scalable
+Real-Time Data Systems}.
+Manning Publications, 2015.
+
+\bibitem{kreps2011kafka}
+J.~Kreps, N.~Narkhede, and J.~Rao,
+``Kafka: A distributed messaging system for log processing,''
+in \textit{Proc.\ 6th Int.\ Workshop Networking Meets Databases
+(NetDB)}, 2011, pp.~1--7.
+
+\bibitem{armbrust2018structured}
+M.~Armbrust \textit{et al.},
+``Structured Streaming: A declarative API for real-time applications
+in Apache Spark,''
+in \textit{Proc.\ ACM SIGMOD}, 2018, pp.~601--613.
+
+\bibitem{bluesky2023atproto}
+Bluesky Team,
+``AT Protocol Specification,'' 2023.
+[Online]. Available: \url{https://atproto.com/docs}
+
+\bibitem{hutto2014vader}
+C.~J.~Hutto and E.~Gilbert,
+``VADER: A parsimonious rule-based model for sentiment analysis of
+social media text,''
+in \textit{Proc.\ ICWSM}, 2014, pp.~216--225.
+
+\bibitem{devlin2019bert}
+J.~Devlin, M.-W.~Chang, K.~Lee, and K.~Toutanova,
+``BERT: Pre-training of deep bidirectional transformers for language
+understanding,''
+in \textit{Proc.\ NAACL}, 2019, pp.~4171--4186.
+
+\bibitem{liu2019roberta}
+Y.~Liu \textit{et al.},
+``RoBERTa: A robustly optimized BERT pretraining approach,''
+\textit{arXiv:1907.11692}, 2019.
+
+\bibitem{nguyen2020bertweet}
+D.~Q.~Nguyen, T.~Vu, and A.~T.~Nguyen,
+``BERTweet: A pre-trained language model for English tweets,''
+in \textit{Proc.\ EMNLP: System Demonstrations}, 2020, pp.~9--14.
+
+\bibitem{zaharia2010spark}
+M.~Zaharia \textit{et al.},
+``Spark: Cluster computing with working sets,''
+in \textit{Proc.\ USENIX HotCloud}, 2010, pp.~10--10.
+
+\bibitem{blei2003lda}
+D.~M.~Blei, A.~Y.~Ng, and M.~I.~Jordan,
+``Latent Dirichlet Allocation,''
+\textit{J.\ Mach.\ Learn.\ Res.}, vol.~3, pp.~993--1022, 2003.
+
+\bibitem{conneau2020xlmroberta}
+A.~Conneau \textit{et al.},
+``Unsupervised cross-lingual representation learning at scale,''
+in \textit{Proc.\ ACL}, 2020, pp.~8440--8451.
+
+\end{thebibliography}
+
+\end{document}

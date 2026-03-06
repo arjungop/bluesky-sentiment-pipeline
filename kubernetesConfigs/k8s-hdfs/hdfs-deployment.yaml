@@ -1,0 +1,79 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: namenode
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: namenode
+  template:
+    metadata:
+      labels:
+        app: namenode
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: arnimzola
+      tolerations:
+      - key: "node-role.kubernetes.io/control-plane"
+        operator: "Exists"
+        effect: "NoSchedule"
+      containers:
+      - name: namenode
+        image: bde2020/hadoop-namenode:2.0.0-hadoop3.2.1-java8
+        ports:
+        - containerPort: 9000
+        - containerPort: 9870
+        env:
+        - name: CLUSTER_NAME
+          value: hadoop-cluster
+        volumeMounts:
+        - name: namenode-pv-storage
+          mountPath: /hadoop/dfs/name
+        - name: config
+          mountPath: /etc/hadoop/conf
+      volumes:
+      - name: namenode-pv-storage
+        persistentVolumeClaim:
+          claimName: namenode-pvc
+      - name: config
+        configMap:
+          name: hdfs-config
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: datanode
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: datanode
+  template:
+    metadata:
+      labels:
+        app: datanode
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: archlinux
+      containers:
+      - name: datanode
+        image: bde2020/hadoop-datanode:2.0.0-hadoop3.2.1-java8
+        ports:
+        - containerPort: 9864
+        env:
+        - name: CLUSTER_NAME
+          value: hadoop-cluster
+        volumeMounts:
+        - name: datanode-pv-storage
+          mountPath: /hadoop/dfs/data
+        - name: config
+          mountPath: /etc/hadoop/conf
+      volumes:
+      - name: datanode-pv-storage
+        persistentVolumeClaim:
+          claimName: datanode-pvc
+      - name: config
+        configMap:
+          name: hdfs-config

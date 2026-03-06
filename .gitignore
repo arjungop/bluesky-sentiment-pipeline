@@ -1,0 +1,91 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+.venv/
+pip-log.txt
+pip-delete-this-directory.txt
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+
+# VS Code
+.vscode/settings.json
+.vscode/launch.json
+
+# Large ML model weights (too large for GitHub — use git-lfs or HuggingFace Hub)
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+models/.hf_cache/
+
+# Backup files
+*.bak
+*.orig
+
+# Logs
+*.log
+logs/
+airflow/logs/
+
+# Airflow
+airflow/airflow.db
+airflow/airflow.cfg
+airflow/webserver_config.py
+airflow/standalone_admin_password.txt
+
+# Docker volumes / data
+postgres-data/
+hdfs-data/
+
+# IDE
+.idea/
+*.swp
+*.swo
+
+# Test cache
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Scala / SBT build artifacts
+target/
+project/target/
+*.class
+*.cache
+
+# Metals (Scala LSP)
+.metals/
+.bloop/
+
+# LaTeX build artifacts
+*.aux
+*.nav
+*.snm
+*.toc
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz

@@ -1,0 +1,178 @@
+{
+  "dashboard": {
+    "title": "Bluesky Real-Time Analytics",
+    "tags": ["bluesky", "sentiment", "streaming"],
+    "timezone": "browser",
+    "panels": [
+      {
+        "id": 1,
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+        "type": "graph",
+        "title": "📥 Ingestion Rate",
+        "targets": [
+          {
+            "expr": "rate(posts_received_total[1m])",
+            "legendFormat": "Posts Received/sec",
+            "refId": "A"
+          },
+          {
+            "expr": "rate(kafka_messages_sent_total[1m])",
+            "legendFormat": "Kafka Sent/sec",
+            "refId": "B"
+          },
+          {
+            "expr": "rate(posts_filtered_total[1m])",
+            "legendFormat": "Filtered/sec",
+            "refId": "C"
+          }
+        ],
+        "yaxes": [
+          {"format": "short", "label": "Messages/sec"},
+          {"format": "short"}
+        ]
+      },
+      {
+        "id": 2,
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
+        "type": "stat",
+        "title": "📊 Total Messages",
+        "targets": [
+          {
+            "expr": "posts_received_total",
+            "legendFormat": "Received",
+            "refId": "A"
+          },
+          {
+            "expr": "kafka_messages_sent_total",
+            "legendFormat": "Sent to Kafka",
+            "refId": "B"
+          },
+          {
+            "expr": "posts_filtered_total",
+            "legendFormat": "Filtered",
+            "refId": "C"
+          }
+        ],
+        "options": {
+          "orientation": "horizontal",
+          "textMode": "value_and_name",
+          "colorMode": "value"
+        }
+      },
+      {
+        "id": 3,
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8},
+        "type": "graph",
+        "title": "⏱️ Ingestion Latency",
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.50, rate(ingestion_latency_seconds_bucket[5m]))",
+            "legendFormat": "p50",
+            "refId": "A"
+          },
+          {
+            "expr": "histogram_quantile(0.95, rate(ingestion_latency_seconds_bucket[5m]))",
+            "legendFormat": "p95",
+            "refId": "B"
+          },
+          {
+            "expr": "histogram_quantile(0.99, rate(ingestion_latency_seconds_bucket[5m]))",
+            "legendFormat": "p99",
+            "refId": "C"
+          }
+        ],
+        "yaxes": [
+          {"format": "s", "label": "Latency"},
+          {"format": "short"}
+        ]
+      },
+      {
+        "id": 4,
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8},
+        "type": "piechart",
+        "title": "✅ Success vs Failures",
+        "targets": [
+          {
+            "expr": "kafka_messages_sent_total",
+            "legendFormat": "Success",
+            "refId": "A"
+          },
+          {
+            "expr": "kafka_send_failures_total",
+            "legendFormat": "Failures",
+            "refId": "B"
+          }
+        ],
+        "options": {
+          "legend": {
+            "displayMode": "table",
+            "placement": "right",
+            "values": ["value", "percent"]
+          }
+        }
+      },
+      {
+        "id": 5,
+        "gridPos": {"h": 6, "w": 24, "x": 0, "y": 16},
+        "type": "stat",
+        "title": "🎯 System Status",
+        "targets": [
+          {
+            "expr": "up{job='bluesky_ingestion'}",
+            "legendFormat": "Producer",
+            "refId": "A"
+          },
+          {
+            "expr": "up{job='spark-master'}",
+            "legendFormat": "Spark Master",
+            "refId": "B"
+          },
+          {
+            "expr": "up{job='spark-worker'}",
+            "legendFormat": "Spark Worker",
+            "refId": "C"
+          },
+          {
+            "expr": "up{job='prometheus'}",
+            "legendFormat": "Prometheus",
+            "refId": "D"
+          }
+        ],
+        "options": {
+          "orientation": "horizontal",
+          "textMode": "name",
+          "colorMode": "background",
+          "graphMode": "none",
+          "reduceOptions": {
+            "values": false,
+            "calcs": ["lastNotNull"]
+          }
+        },
+        "fieldConfig": {
+          "defaults": {
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {"value": 0, "color": "red"},
+                {"value": 1, "color": "green"}
+              ]
+            },
+            "mappings": [
+              {"type": "value", "value": "1", "text": "UP"},
+              {"type": "value", "value": "0", "text": "DOWN"}
+            ]
+          }
+        }
+      }
+    ],
+    "refresh": "5s",
+    "time": {
+      "from": "now-15m",
+      "to": "now"
+    },
+    "timepicker": {
+      "refresh_intervals": ["5s", "10s", "30s", "1m", "5m"]
+    },
+    "version": 1
+  }
+}

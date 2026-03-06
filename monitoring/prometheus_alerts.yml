@@ -1,0 +1,298 @@
+groups:
+  # =============================================
+  # Infrastructure Alerts
+  # =============================================
+  - name: infrastructure_alerts
+    interval: 30s
+    rules:
+      # Service Down Alerts
+      - alert: ServiceDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Service {{ $labels.job }} is down"
+          description: "{{ $labels.job }} on {{ $labels.instance }} has been down for more than 1 minute."
+
+      - alert: KafkaDown
+        expr: up{job=~"kafka.*"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Kafka broker down"
+          description: "Kafka broker {{ $labels.instance }} is down. Data ingestion may be impacted."
+
+      - alert: SparkMasterDown
+        expr: up{job="spark-master"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Spark Master is down"
+          description: "Spark Master is unavailable. No new Spark jobs can be submitted."
+
+      - alert: HDFSNameNodeDown
+        expr: up{job="hdfs-namenode"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "HDFS NameNode is down"
+          description: "HDFS NameNode is down. Data cannot be accessed."
+
+  # =============================================
+  # Resource Alerts
+  # =============================================
+  - name: resource_alerts
+    interval: 30s
+    rules:
+      - alert: HighMemoryUsage
+        expr: (container_memory_usage_bytes / container_spec_memory_limit_bytes) > 0.9
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High memory usage on {{ $labels.container_label_com_docker_compose_service }}"
+          description: "Container {{ $labels.container_label_com_docker_compose_service }} is using {{ $value | humanizePercentage }} of memory limit."
+
+      - alert: CriticalMemoryUsage
+        expr: (container_memory_usage_bytes / container_spec_memory_limit_bytes) > 0.95
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Critical memory usage on {{ $labels.container_label_com_docker_compose_service }}"
+          description: "Container {{ $labels.container_label_com_docker_compose_service }} is using {{ $value | humanizePercentage }} of memory. OOM kill imminent!"
+
+      - alert: HighCPUUsage
+        expr: rate(container_cpu_usage_seconds_total[5m]) > 0.9
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU usage on {{ $labels.container_label_com_docker_compose_service }}"
+          description: "Container {{ $labels.container_label_com_docker_compose_service }} CPU usage is above 90%."
+
+  # =============================================
+  # Kafka Alerts
+  # =============================================
+  - name: kafka_alerts
+    interval: 30s
+    rules:
+      - alert: KafkaUnderReplicatedPartitions
+        expr: kafka_server_replicamanager_underreplicatedpartitions > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Kafka has under-replicated partitions"
+          description: "Kafka cluster has {{ $value }} under-replicated partitions. Data redundancy is at risk."
+
+      - alert: KafkaOfflinePartitions
+        expr: kafka_controller_kafkacontroller_offlinepartitionscount > 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Kafka has offline partitions"
+          description: "Kafka has {{ $value }} offline partitions. Data is unavailable!"
+
+      - alert: KafkaISRExpansionRate
+        expr: rate(kafka_server_replicamanager_isrexpands_total[5m]) > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High ISR expansion rate"
+          description: "ISR is expanding frequently, indicating potential broker instability."
+
+      - alert: KafkaConsumerLag
+        expr: kafka_consumergroup_lag > 10000
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High Kafka consumer lag"
+          description: "Consumer group {{ $labels.consumergroup }} has lag of {{ $value }} messages."
+
+  # =============================================
+  # Spark Alerts
+  # =============================================
+  - name: spark_alerts
+    interval: 30s
+    rules:
+      - alert: SparkNoActiveWorkers
+        expr: spark_master_workers < 1
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "No active Spark workers"
+          description: "Spark cluster has no active workers. Jobs cannot be executed."
+
+      - alert: SparkWorkerMemoryPressure
+        expr: (spark_worker_memory_used / spark_worker_memory_total) > 0.85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Spark worker memory pressure"
+          description: "Spark worker {{ $labels.worker_id }} is using {{ $value | humanizePercentage }} of available memory."
+
+      - alert: SparkFailedJobs
+        expr: increase(spark_app_jobs_failed[1h]) > 3
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Multiple Spark job failures"
+          description: "{{ $value }} Spark jobs have failed in the last hour."
+
+  # =============================================
+  # HDFS Alerts
+  # =============================================
+  - name: hdfs_alerts
+    interval: 30s
+    rules:
+      - alert: HDFSLowDiskSpace
+        expr: (hdfs_datanode_capacity_remaining / hdfs_datanode_capacity_total) < 0.2
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "HDFS low disk space"
+          description: "HDFS DataNode {{ $labels.instance }} has less than 20% disk space remaining."
+
+      - alert: HDFSCriticalDiskSpace
+        expr: (hdfs_datanode_capacity_remaining / hdfs_datanode_capacity_total) < 0.1
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "HDFS critical disk space"
+          description: "HDFS DataNode {{ $labels.instance }} has less than 10% disk space remaining!"
+
+      - alert: HDFSCorruptBlocks
+        expr: hdfs_namenode_corrupt_blocks > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "HDFS has corrupt blocks"
+          description: "HDFS has {{ $value }} corrupt blocks. Data integrity at risk!"
+
+      - alert: HDFSMissingBlocks
+        expr: hdfs_namenode_missing_blocks > 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "HDFS has missing blocks"
+          description: "HDFS has {{ $value }} missing blocks. Data loss detected!"
+
+  # =============================================
+  # Database Alerts
+  # =============================================
+  - name: database_alerts
+    interval: 30s
+    rules:
+      - alert: PostgreSQLDown
+        expr: up{job=~"postgres.*"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "PostgreSQL database is down"
+          description: "PostgreSQL {{ $labels.job }} is down. Application functionality affected."
+
+      - alert: PostgreSQLTooManyConnections
+        expr: (pg_stat_database_numbackends / pg_settings_max_connections) > 0.8
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "PostgreSQL too many connections"
+          description: "PostgreSQL is using {{ $value | humanizePercentage }} of max connections."
+
+  # =============================================
+  # Application Alerts
+  # =============================================
+  - name: application_alerts
+    interval: 30s
+    rules:
+      - alert: HighIngestionLatency
+        expr: bluesky_ingestion_latency_seconds > 5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High data ingestion latency"
+          description: "Bluesky data ingestion latency is {{ $value }}s, above threshold."
+
+      - alert: LowIngestionRate
+        expr: rate(bluesky_posts_processed_total[5m]) < 1
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Low data ingestion rate"
+          description: "Bluesky ingestion rate has dropped below 1 post/sec for 10 minutes."
+
+      - alert: HighErrorRate
+        expr: rate(bluesky_errors_total[5m]) > 0.1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High error rate in data pipeline"
+          description: "Error rate is {{ $value }} errors/sec in the data pipeline."
+
+  # =============================================
+  # Airflow Alerts
+  # =============================================
+  - name: airflow_alerts
+    interval: 30s
+    rules:
+      - alert: AirflowDown
+        expr: up{job="airflow"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Airflow is down"
+          description: "Airflow webserver/scheduler is down. Workflow orchestration stopped."
+
+      - alert: AirflowDAGFailures
+        expr: increase(airflow_dag_failed[1h]) > 2
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Multiple Airflow DAG failures"
+          description: "{{ $value }} DAG runs have failed in the last hour."
+
+  # =============================================
+  # Container Health Alerts
+  # =============================================
+  - name: container_alerts
+    interval: 30s
+    rules:
+      - alert: ContainerRestartingFrequently
+        expr: rate(container_restart_count[30m]) > 3
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Container restarting frequently"
+          description: "Container {{ $labels.name }} has restarted {{ $value }} times in 30 minutes."
+
+      - alert: ContainerUnhealthy
+        expr: container_health_status != 1
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Container health check failing"
+          description: "Container {{ $labels.name }} health check is failing."

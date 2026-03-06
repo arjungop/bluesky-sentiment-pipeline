@@ -1,0 +1,14 @@
+praw==7.7.1
+kafka-python-ng==2.2.2
+python-dotenv==1.0.0
+pyspark==3.5.0
+pandas
+numpy
+atproto
+prometheus-client
+pyarrow
+# Sentiment Analysis — RoBERTa hybrid model (2024/2025 slang-aware)
+transformers>=4.40.0
+torch>=2.2.0
+accelerate>=0.27.0
+psycopg2-binary>=2.9.0

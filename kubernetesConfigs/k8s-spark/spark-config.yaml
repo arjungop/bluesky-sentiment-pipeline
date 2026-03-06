@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: spark-config
+data:
+  spark-defaults.conf: |
+    spark.master                     k8s://https://arnimzola:6443
+    spark.kubernetes.container.image spark:latest
+    spark.kubernetes.namespace       default
+    spark.kubernetes.authenticate.driver.serviceAccountName spark
+    spark.hadoop.fs.defaultFS        hdfs://namenode:9000

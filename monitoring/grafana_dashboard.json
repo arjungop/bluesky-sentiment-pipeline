@@ -1,0 +1,1826 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": { "type": "grafana", "uid": "-- Grafana --" },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0,211,255,1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "description": "Real-time intelligence dashboard for the Bluesky tech social stream — BERTweet sentiment analysis, slang-adjustment effects, tech-category breakdowns, pipeline telemetry, and content review.",
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "liveNow": true,
+  "panels": [
+
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 },
+      "id": 200,
+      "title": "📊  KPI OVERVIEW",
+      "type": "row"
+    },
+
+    {
+      "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "fixedColor": "#388bfd", "mode": "fixed" },
+          "decimals": 0,
+          "mappings": [],
+          "unit": "short",
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "#388bfd", "value": null }] },
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 4, "w": 3, "x": 0, "y": 1 },
+      "id": 1,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "text": { "titleSize": 12, "valueSize": 28 },
+        "textMode": "value_and_name"
+      },
+      "targets": [{
+        "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+        "format": "table", "rawQuery": true,
+        "rawSql": "SELECT COUNT(*) AS value FROM bluesky_sentiment WHERE $__timeFilter(processed_at)",
+        "refId": "A"
+      }],
+      "title": "Total Posts",
+      "type": "stat"
+    },
+
+    {
+      "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "fixedColor": "#a371f7", "mode": "fixed" },
+          "decimals": 0,
+          "mappings": [],
+          "unit": "short",
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "#a371f7", "value": null }] },
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 4, "w": 3, "x": 3, "y": 1 },
+      "id": 2,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "text": { "titleSize": 12, "valueSize": 28 },
+        "textMode": "value_and_name"
+      },
+      "targets": [{
+        "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+        "format": "table", "rawQuery": true,
+        "rawSql": "SELECT COUNT(DISTINCT did) AS value FROM bluesky_sentiment WHERE $__timeFilter(processed_at)",
+        "refId": "A"
+      }],
+      "title": "Unique Authors",
+      "type": "stat"
+    },
+
+    {
+      "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "fixedColor": "#3fb950", "mode": "fixed" },
+          "decimals": 1,
+          "mappings": [],
+          "unit": "percent",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "#f85149", "value": null },
+              { "color": "#d29922", "value": 30 },
+              { "color": "#3fb950", "value": 50 }
+            ]
+          },
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 4, "w": 3, "x": 6, "y": 1 },
+      "id": 3,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "text": { "titleSize": 12, "valueSize": 28 },
+        "textMode": "value_and_name"
+      },
+      "targets": [{
+        "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+        "format": "table", "rawQuery": true,
+        "rawSql": "SELECT 100.0*COUNT(*) FILTER(WHERE sentiment_category='positive')/NULLIF(COUNT(*),0) AS value FROM bluesky_sentiment WHERE $__timeFilter(processed_at)",
+        "refId": "A"
+      }],
+      "title": "Positive %",
+      "type": "stat"
+    },
+
+    {
+      "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "fixedColor": "#58a6ff", "mode": "fixed" },
+          "decimals": 1,
+          "mappings": [],
+          "unit": "percent",
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "#58a6ff", "value": null }] },
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 4, "w": 3, "x": 9, "y": 1 },
+      "id": 4,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "text": { "titleSize": 12, "valueSize": 28 },
+        "textMode": "value_and_name"
+      },
+      "targets": [{
+        "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+        "format": "table", "rawQuery": true,
+        "rawSql": "SELECT 100.0*COUNT(*) FILTER(WHERE sentiment_category='neutral')/NULLIF(COUNT(*),0) AS value FROM bluesky_sentiment WHERE $__timeFilter(processed_at)",
+        "refId": "A"
+      }],
+      "title": "Neutral %",
+      "type": "stat"
+    },
+
+    {
+      "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "fixedColor": "#f85149", "mode": "fixed" },
+          "decimals": 1,
+          "mappings": [],
+          "unit": "percent",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "#3fb950", "value": null },
+              { "color": "#d29922", "value": 25 },
+              { "color": "#f85149", "value": 50 }
+            ]
+          },
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 4, "w": 3, "x": 12, "y": 1 },
+      "id": 5,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "text": { "titleSize": 12, "valueSize": 28 },
+        "textMode": "value_and_name"
+      },
+      "targets": [{
+        "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+        "format": "table", "rawQuery": true,
+        "rawSql": "SELECT 100.0*COUNT(*) FILTER(WHERE sentiment_category='negative')/NULLIF(COUNT(*),0) AS value FROM bluesky_sentiment WHERE $__timeFilter(processed_at)",
+        "refId": "A"
+      }],
+      "title": "Negative %",
+      "type": "stat"
+    },
+
+    {
+      "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "fixedColor": "#d29922", "mode": "fixed" },
+          "decimals": 4,
+          "mappings": [],
+          "unit": "short",
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "#d29922", "value": null }] },
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 4, "w": 3, "x": 15, "y": 1 },
+      "id": 6,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "text": { "titleSize": 12, "valueSize": 28 },
+        "textMode": "value_and_name"
+      },
+      "targets": [{
+        "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+        "format": "table", "rawQuery": true,
+        "rawSql": "SELECT ROUND(AVG(sentiment_score)::numeric,4) AS value FROM bluesky_sentiment WHERE $__timeFilter(processed_at)",
+        "refId": "A"
+      }],
+      "title": "Avg Sentiment Score",
+      "description": "Mean BERTweet score across all posts in the selected window. Range: −1 (most negative) to +1 (most positive).",
+      "type": "stat"
+    },
+
+    {
+      "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "fixedColor": "#a371f7", "mode": "fixed" },
+          "decimals": 3,
+          "mappings": [],
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "#f85149", "value": null },
+              { "color": "#d29922", "value": 0.4 },
+              { "color": "#a371f7", "value": 0.7 }
+            ]
+          },
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 4, "w": 3, "x": 18, "y": 1 },
+      "id": 7,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "text": { "titleSize": 12, "valueSize": 28 },
+        "textMode": "value_and_name"
+      },
+      "targets": [{
+        "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+        "format": "table", "rawQuery": true,
+        "rawSql": "SELECT ROUND(AVG(sentiment_confidence)::numeric,3) AS value FROM bluesky_sentiment WHERE $__timeFilter(processed_at)",
+        "refId": "A"
+      }],
+      "title": "Avg Model Confidence",
+      "description": "Average softmax probability of the predicted class. Values ≥ 0.7 indicate high model certainty.",
+      "type": "stat"
+    },
+
+    {
+      "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "fixedColor": "#58a6ff", "mode": "fixed" },
+          "decimals": 2,
+          "mappings": [],
+          "unit": "short",
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "#58a6ff", "value": null }] },
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 4, "w": 3, "x": 21, "y": 1 },
+      "id": 8,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "text": { "titleSize": 12, "valueSize": 28 },
+        "textMode": "value_and_name"
+      },
+      "targets": [{
+        "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+        "format": "table", "rawQuery": true,
+        "rawSql": "SELECT ROUND((COUNT(*) FILTER(WHERE sentiment_category='positive')::numeric / NULLIF(COUNT(*) FILTER(WHERE sentiment_category='negative'),0))::numeric,2) AS value FROM bluesky_sentiment WHERE $__timeFilter(processed_at)",
+        "refId": "A"
+      }],
+      "title": "Pos / Neg Ratio",
+      "description": "Ratio of positive to negative posts. Values above 1.0 indicate net-positive discourse.",
+      "type": "stat"
+    },
+
+    {
+      "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "fixedColor": "#388bfd", "mode": "fixed" },
+          "decimals": 0,
+          "mappings": [],
+          "unit": "short",
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "#388bfd", "value": null }] },
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 4, "w": 3, "x": 0, "y": 5 },
+      "id": 9,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "text": { "titleSize": 12, "valueSize": 28 },
+        "textMode": "value_and_name"
+      },
+      "targets": [{
+        "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+        "format": "table", "rawQuery": true,
+        "rawSql": "SELECT COUNT(*) AS value FROM bluesky_sentiment WHERE $__timeFilter(processed_at) AND ABS(sentiment_score)>0.3",
+        "refId": "A"
+      }],
+      "title": "Strong-Signal Posts",
+      "description": "Posts with |score| > 0.3 — strong emotional content in either direction.",
+      "type": "stat"
+    },
+
+    {
+      "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "fixedColor": "#d29922", "mode": "fixed" },
+          "decimals": 0,
+          "mappings": [],
+          "unit": "short",
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "#d29922", "value": null }] },
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 4, "w": 3, "x": 3, "y": 5 },
+      "id": 10,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "text": { "titleSize": 12, "valueSize": 28 },
+        "textMode": "value_and_name"
+      },
+      "targets": [{
+        "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+        "format": "table", "rawQuery": true,
+        "rawSql": "SELECT COUNT(*) AS value FROM bluesky_sentiment WHERE $__timeFilter(processed_at) AND slang_boost!=0",
+        "refId": "A"
+      }],
+      "title": "Slang-Adjusted Posts",
+      "description": "Posts where the custom slang lexicon modified the raw BERTweet score.",
+      "type": "stat"
+    },
+
+    {
+      "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "fixedColor": "#d29922", "mode": "fixed" },
+          "decimals": 4,
+          "mappings": [],
+          "unit": "short",
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "#d29922", "value": null }] },
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 4, "w": 3, "x": 6, "y": 5 },
+      "id": 11,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "text": { "titleSize": 12, "valueSize": 28 },
+        "textMode": "value_and_name"
+      },
+      "targets": [{
+        "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+        "format": "table", "rawQuery": true,
+        "rawSql": "SELECT ROUND(AVG(ABS(slang_boost))::numeric,4) AS value FROM bluesky_sentiment WHERE $__timeFilter(processed_at)",
+        "refId": "A"
+      }],
+      "title": "Avg |Slang Boost|",
+      "description": "Mean absolute slang adjustment applied. Higher values indicate the lexicon is having a large corrective effect.",
+      "type": "stat"
+    },
+
+    {
+      "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "fixedColor": "#3fb950", "mode": "fixed" },
+          "decimals": 1,
+          "mappings": [],
+          "unit": "s",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "#3fb950", "value": null },
+              { "color": "#d29922", "value": 10 },
+              { "color": "#f85149", "value": 30 }
+            ]
+          },
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 4, "w": 3, "x": 9, "y": 5 },
+      "id": 12,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "text": { "titleSize": 12, "valueSize": 28 },
+        "textMode": "value_and_name"
+      },
+      "targets": [{
+        "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+        "format": "table", "rawQuery": true,
+        "rawSql": "SELECT ROUND(AVG(EXTRACT(EPOCH FROM(processed_at-created_at)))::numeric,1) AS value FROM bluesky_sentiment WHERE $__timeFilter(processed_at) AND created_at IS NOT NULL AND processed_at - created_at BETWEEN INTERVAL '0 seconds' AND INTERVAL '1 hour'",
+        "refId": "A"
+      }],
+      "title": "Avg Pipeline Latency",
+      "description": "Mean seconds from post creation to sentiment scoring. Green ≤ 10 s, amber ≤ 30 s, red > 30 s.",
+      "type": "stat"
+    },
+
+    {
+      "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "fixedColor": "#a371f7", "mode": "fixed" },
+          "decimals": 0,
+          "mappings": [],
+          "unit": "short",
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "#a371f7", "value": null }] },
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 4, "w": 3, "x": 12, "y": 5 },
+      "id": 13,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "text": { "titleSize": 12, "valueSize": 28 },
+        "textMode": "value_and_name"
+      },
+      "targets": [{
+        "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+        "format": "table", "rawQuery": true,
+        "rawSql": "SELECT COUNT(DISTINCT primary_hashtag) AS value FROM bluesky_sentiment WHERE $__timeFilter(processed_at) AND primary_hashtag IS NOT NULL AND primary_hashtag!=''",
+        "refId": "A"
+      }],
+      "title": "Unique Hashtags",
+      "description": "Count of distinct primary hashtags seen in the selected time window.",
+      "type": "stat"
+    },
+
+    {
+      "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "fixedColor": "#58a6ff", "mode": "fixed" },
+          "decimals": 0,
+          "mappings": [],
+          "unit": "short",
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "#58a6ff", "value": null }] },
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 4, "w": 3, "x": 15, "y": 5 },
+      "id": 14,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "text": { "titleSize": 12, "valueSize": 28 },
+        "textMode": "value_and_name"
+      },
+      "targets": [{
+        "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+        "format": "table", "rawQuery": true,
+        "rawSql": "SELECT COUNT(DISTINCT tech_category) AS value FROM bluesky_sentiment WHERE $__timeFilter(processed_at) AND tech_category IS NOT NULL",
+        "refId": "A"
+      }],
+      "title": "Active Tech Categories",
+      "description": "Number of distinct technology domains represented in the current window.",
+      "type": "stat"
+    },
+
+    {
+      "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "fixedColor": "#388bfd", "mode": "fixed" },
+          "decimals": 0,
+          "mappings": [],
+          "unit": "string",
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "#388bfd", "value": null }] },
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 4, "w": 3, "x": 18, "y": 5 },
+      "id": 15,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "text": { "titleSize": 12, "valueSize": 20 },
+        "textMode": "value_and_name"
+      },
+      "targets": [{
+        "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+        "format": "table", "rawQuery": true,
+        "rawSql": "SELECT primary_hashtag || '  (' || COUNT(*)::text || ' posts)' AS value FROM bluesky_sentiment WHERE $__timeFilter(processed_at) AND primary_hashtag IS NOT NULL AND primary_hashtag!='' GROUP BY primary_hashtag ORDER BY COUNT(*) DESC LIMIT 1",
+        "refId": "A"
+      }],
+      "title": "🏆 Most Active Hashtag",
+      "description": "The single hashtag with the highest post volume in the selected time range.",
+      "type": "stat"
+    },
+
+    {
+      "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "fixedColor": "#f85149", "mode": "fixed" },
+          "decimals": 0,
+          "mappings": [],
+          "unit": "string",
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "#f85149", "value": null }] },
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 4, "w": 3, "x": 21, "y": 5 },
+      "id": 16,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "text": { "titleSize": 12, "valueSize": 20 },
+        "textMode": "value_and_name"
+      },
+      "targets": [{
+        "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+        "format": "table", "rawQuery": true,
+        "rawSql": "SELECT primary_hashtag || '  (σ=' || ROUND(STDDEV(sentiment_score)::numeric,3)::text || ')' AS value FROM bluesky_sentiment WHERE $__timeFilter(processed_at) AND primary_hashtag IS NOT NULL AND primary_hashtag!='' GROUP BY primary_hashtag HAVING COUNT(*)>=5 ORDER BY STDDEV(sentiment_score) DESC LIMIT 1",
+        "refId": "A"
+      }],
+      "title": "⚡ Most Polarized Hashtag",
+      "description": "Hashtag with the highest sentiment score standard deviation (≥ 5 posts). High σ = divided opinion.",
+      "type": "stat"
+    },
+
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 9 },
+      "id": 201,
+      "title": "📈  TEMPORAL TRENDS",
+      "type": "row"
+    },
+
+    {
+      "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "axisBorderShow": true,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "Posts per hour",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 18,
+            "gradientMode": "scheme",
+            "hideFrom": { "legend": false, "tooltip": false, "viz": false },
+            "insertNulls": false,
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 4,
+            "scaleDistribution": { "type": "linear" },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": { "group": "A", "mode": "none" },
+            "thresholdsStyle": { "mode": "off" }
+          },
+          "mappings": [],
+          "unit": "short",
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }] }
+        },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "Positive" }, "properties": [{ "id": "color", "value": { "fixedColor": "#3fb950", "mode": "fixed" } }] },
+          { "matcher": { "id": "byName", "options": "Neutral" },  "properties": [{ "id": "color", "value": { "fixedColor": "#58a6ff", "mode": "fixed" } }] },
+          { "matcher": { "id": "byName", "options": "Negative" }, "properties": [{ "id": "color", "value": { "fixedColor": "#f85149", "mode": "fixed" } }] }
+        ]
+      },
+      "gridPos": { "h": 11, "w": 16, "x": 0, "y": 10 },
+      "id": 17,
+      "options": {
+        "legend": { "calcs": ["sum", "mean", "max", "last"], "displayMode": "table", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      },
+      "targets": [{
+        "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+        "format": "time_series", "rawQuery": true,
+        "rawSql": "SELECT date_trunc('hour',processed_at) AS time, COUNT(*) FILTER(WHERE sentiment_category='positive') AS \"Positive\", COUNT(*) FILTER(WHERE sentiment_category='neutral') AS \"Neutral\", COUNT(*) FILTER(WHERE sentiment_category='negative') AS \"Negative\" FROM bluesky_sentiment WHERE $__timeFilter(processed_at) GROUP BY 1 ORDER BY 1",
+        "refId": "A"
+      }],
+      "title": "Sentiment Volume — Hourly Breakdown",
+      "description": "Hourly post counts split by sentiment class. Identify spikes, sentiment reversals, and community mood shifts over time.",
+      "type": "timeseries"
+    },
+
+    {
+      "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "axisBorderShow": true,
+            "axisColorMode": "text",
+            "axisLabel": "Posts per hour",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "bars",
+            "fillOpacity": 70,
+            "gradientMode": "scheme",
+            "hideFrom": { "legend": false, "tooltip": false, "viz": false },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 4,
+            "scaleDistribution": { "type": "linear" },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": { "group": "A", "mode": "none" },
+            "thresholdsStyle": { "mode": "off" }
+          },
+          "mappings": [],
+          "unit": "short",
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }] }
+        },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "Posts/hr" }, "properties": [{ "id": "color", "value": { "fixedColor": "#58a6ff", "mode": "fixed" } }] }
+        ]
+      },
+      "gridPos": { "h": 11, "w": 8, "x": 16, "y": 10 },
+      "id": 18,
+      "options": {
+        "legend": { "calcs": ["sum", "mean", "max", "last"], "displayMode": "table", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      },
+      "targets": [{
+        "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+        "format": "time_series", "rawQuery": true,
+        "rawSql": "SELECT date_trunc('hour',processed_at) AS time, COUNT(*) AS \"Posts/hr\" FROM bluesky_sentiment WHERE $__timeFilter(processed_at) GROUP BY 1 ORDER BY 1",
+        "refId": "A"
+      }],
+      "title": "Pipeline Throughput — Posts / hr",
+      "description": "Total ingestion rate per hour. Sustained drops may indicate upstream feed issues or Bluesky API throttling.",
+      "type": "timeseries"
+    },
+
+    {
+      "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "axisBorderShow": true,
+            "axisCenteredZero": true,
+            "axisColorMode": "text",
+            "axisLabel": "Hourly Δ score",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "bars",
+            "fillOpacity": 60,
+            "gradientMode": "scheme",
+            "hideFrom": { "legend": false, "tooltip": false, "viz": false },
+            "insertNulls": false,
+            "lineInterpolation": "smooth",
+            "lineWidth": 1,
+            "pointSize": 4,
+            "scaleDistribution": { "type": "linear" },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": { "group": "A", "mode": "none" },
+            "thresholdsStyle": { "mode": "off" }
+          },
+          "mappings": [],
+          "unit": "short",
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }] }
+        },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "Sentiment Δ (hourly)" }, "properties": [{ "id": "color", "value": { "fixedColor": "#a371f7", "mode": "fixed" } }] },
+          { "matcher": { "id": "byName", "options": "Avg Score" },            "properties": [{ "id": "color", "value": { "fixedColor": "#d29922", "mode": "fixed" } }, { "id": "custom.drawStyle", "value": "line" }, { "id": "custom.lineWidth", "value": 2 }, { "id": "custom.fillOpacity", "value": 0 }] }
+        ]
+      },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 21 },
+      "id": 38,
+      "options": {
+        "legend": { "calcs": ["mean", "max", "min", "last"], "displayMode": "table", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      },
+      "targets": [{
+        "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+        "format": "time_series", "rawQuery": true,
+        "rawSql": "SELECT h AS time, AVG(sentiment_score) AS \"Avg Score\", AVG(sentiment_score) - LAG(AVG(sentiment_score)) OVER (ORDER BY h) AS \"Sentiment Δ (hourly)\" FROM (SELECT date_trunc('hour',processed_at) AS h, sentiment_score FROM bluesky_sentiment WHERE $__timeFilter(processed_at)) sub GROUP BY h ORDER BY h",
+        "refId": "A"
+      }],
+      "title": "Sentiment Velocity — Hourly Change (Δ)",
+      "description": "Purple bars show the hour-over-hour change in average sentiment score. Positive Δ = mood improving; negative Δ = mood deteriorating. The amber line tracks the rolling average for context.",
+      "type": "timeseries"
+    },
+
+    {
+      "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "axisBorderShow": true,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "Avg score (−1 → +1)",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "scheme",
+            "hideFrom": { "legend": false, "tooltip": false, "viz": false },
+            "insertNulls": false,
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 4,
+            "scaleDistribution": { "type": "linear" },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": { "group": "A", "mode": "none" },
+            "thresholdsStyle": { "mode": "off" }
+          },
+          "mappings": [],
+          "unit": "short",
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }] }
+        },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "Overall" },      "properties": [{ "id": "color", "value": { "fixedColor": "#d29922", "mode": "fixed" } }] },
+          { "matcher": { "id": "byName", "options": "Positive avg" }, "properties": [{ "id": "color", "value": { "fixedColor": "#3fb950", "mode": "fixed" } }] },
+          { "matcher": { "id": "byName", "options": "Negative avg" }, "properties": [{ "id": "color", "value": { "fixedColor": "#f85149", "mode": "fixed" } }] }
+        ]
+      },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 29 },
+      "id": 19,
+      "options": {
+        "legend": { "calcs": ["mean", "max", "min", "last"], "displayMode": "table", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      },
+      "targets": [{
+        "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+        "format": "time_series", "rawQuery": true,
+        "rawSql": "SELECT date_trunc('day',processed_at) AS time, AVG(sentiment_score) AS \"Overall\", AVG(CASE WHEN sentiment_category='positive' THEN sentiment_score END) AS \"Positive avg\", AVG(CASE WHEN sentiment_category='negative' THEN sentiment_score END) AS \"Negative avg\" FROM bluesky_sentiment WHERE $__timeFilter(processed_at) GROUP BY 1 ORDER BY 1",
+        "refId": "A"
+      }],
+      "title": "Avg Sentiment Score Trend — Daily",
+      "description": "Daily sentiment drift — overall average (amber) alongside positive-only (green) and negative-only (red) trend lines. Converging lines suggest reducing polarization.",
+      "type": "timeseries"
+    },
+
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 37 },
+      "id": 202,
+      "title": "🔬  SENTIMENT DISTRIBUTION",
+      "type": "row"
+    },
+
+    {
+      "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": { "hideFrom": { "legend": false, "tooltip": false, "viz": false } },
+          "mappings": [],
+          "unit": "short"
+        },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "Positive" }, "properties": [{ "id": "color", "value": { "fixedColor": "#3fb950", "mode": "fixed" } }] },
+          { "matcher": { "id": "byName", "options": "Neutral" },  "properties": [{ "id": "color", "value": { "fixedColor": "#58a6ff", "mode": "fixed" } }] },
+          { "matcher": { "id": "byName", "options": "Negative" }, "properties": [{ "id": "color", "value": { "fixedColor": "#f85149", "mode": "fixed" } }] }
+        ]
+      },
+      "gridPos": { "h": 9, "w": 6, "x": 0, "y": 38 },
+      "id": 20,
+      "options": {
+        "displayLabels": ["name", "value", "percent"],
+        "legend": { "displayMode": "table", "placement": "bottom", "showLegend": true, "values": ["value", "percent"] },
+        "pieType": "donut",
+        "tooltip": { "mode": "multi", "sort": "desc" },
+        "reduceOptions": { "calcs": ["sum"], "fields": "", "values": false }
+      },
+      "targets": [{
+        "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+        "format": "table", "rawQuery": true,
+        "rawSql": "SELECT COUNT(*) FILTER(WHERE sentiment_category='positive') AS \"Positive\", COUNT(*) FILTER(WHERE sentiment_category='neutral') AS \"Neutral\", COUNT(*) FILTER(WHERE sentiment_category='negative') AS \"Negative\" FROM bluesky_sentiment WHERE $__timeFilter(processed_at)",
+        "refId": "A"
+      }],
+      "title": "Sentiment Mix — Overall",
+      "description": "Donut breakdown of Positive, Neutral, and Negative posts. Hover a segment to see exact counts and percentages.",
+      "type": "piechart"
+    },
+
+    {
+      "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "fixedColor": "#388bfd", "mode": "fixed" },
+          "custom": {
+            "axisBorderShow": true,
+            "axisColorMode": "text",
+            "axisLabel": "Post count",
+            "axisPlacement": "auto",
+            "fillOpacity": 85,
+            "gradientMode": "scheme",
+            "hideFrom": { "legend": false, "tooltip": false, "viz": false },
+            "lineWidth": 1,
+            "scaleDistribution": { "type": "linear" },
+            "thresholdsStyle": { "mode": "off" }
+          },
+          "mappings": [],
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "#388bfd", "value": null }] },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 9, "w": 10, "x": 6, "y": 38 },
+      "id": 21,
+      "options": {
+        "barRadius": 0.15,
+        "barWidth": 0.75,
+        "fullHighlight": true,
+        "groupWidth": 0.7,
+        "legend": { "displayMode": "table", "placement": "bottom", "showLegend": true, "calcs": ["sum"] },
+        "orientation": "vertical",
+        "showValue": "always",
+        "stacking": "none",
+        "tooltip": { "mode": "multi", "sort": "desc" },
+        "xTickLabelRotation": -30,
+        "xTickLabelSpacing": 0,
+        "xTickLabelMaxLength": 20
+      },
+      "targets": [{
+        "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+        "format": "table", "rawQuery": true,
+        "rawSql": "SELECT CASE WHEN sentiment_score<-0.8 THEN '① ≤ −0.8' WHEN sentiment_score<-0.6 THEN '② −0.8' WHEN sentiment_score<-0.4 THEN '③ −0.6' WHEN sentiment_score<-0.2 THEN '④ −0.4' WHEN sentiment_score<0 THEN '⑤ −0.2' WHEN sentiment_score<0.2 THEN '⑥  0.0' WHEN sentiment_score<0.4 THEN '⑦ +0.2' WHEN sentiment_score<0.6 THEN '⑧ +0.4' WHEN sentiment_score<0.8 THEN '⑨ +0.6' ELSE '⑩ +0.8' END AS bucket, COUNT(*) AS \"Posts\" FROM bluesky_sentiment WHERE $__timeFilter(processed_at) GROUP BY 1 ORDER BY MIN(sentiment_score)",
+        "refId": "A"
+      }],
+      "title": "Sentiment Score Histogram  (−1 → +1, 10 buckets)",
+      "description": "Distribution of BERTweet scores across 10 equal-width buckets. A left-skewed shape signals net-negative content; right-skewed signals positivity.",
+      "type": "barchart"
+    },
+
+    {
+      "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "fixedColor": "#a371f7", "mode": "fixed" },
+          "custom": {
+            "axisBorderShow": true,
+            "axisColorMode": "text",
+            "axisLabel": "Post count",
+            "axisPlacement": "auto",
+            "fillOpacity": 85,
+            "gradientMode": "scheme",
+            "hideFrom": { "legend": false, "tooltip": false, "viz": false },
+            "lineWidth": 1,
+            "scaleDistribution": { "type": "linear" },
+            "thresholdsStyle": { "mode": "off" }
+          },
+          "mappings": [],
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "#a371f7", "value": null }] },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 9, "w": 8, "x": 16, "y": 38 },
+      "id": 22,
+      "options": {
+        "barRadius": 0.15,
+        "barWidth": 0.75,
+        "fullHighlight": true,
+        "groupWidth": 0.7,
+        "legend": { "displayMode": "table", "placement": "bottom", "showLegend": true, "calcs": ["sum"] },
+        "orientation": "vertical",
+        "showValue": "always",
+        "stacking": "none",
+        "tooltip": { "mode": "multi", "sort": "desc" },
+        "xTickLabelRotation": -25,
+        "xTickLabelSpacing": 0,
+        "xTickLabelMaxLength": 20
+      },
+      "targets": [{
+        "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+        "format": "table", "rawQuery": true,
+        "rawSql": "SELECT CASE WHEN sentiment_confidence<0.2 THEN '0.0–0.2  Very Low' WHEN sentiment_confidence<0.4 THEN '0.2–0.4  Low' WHEN sentiment_confidence<0.6 THEN '0.4–0.6  Moderate' WHEN sentiment_confidence<0.8 THEN '0.6–0.8  High' ELSE '0.8–1.0  Very High' END AS bucket, COUNT(*) AS \"Posts\" FROM bluesky_sentiment WHERE $__timeFilter(processed_at) GROUP BY 1 ORDER BY MIN(sentiment_confidence)",
+        "refId": "A"
+      }],
+      "title": "Model Confidence Distribution",
+      "description": "How certain the model is per prediction. Posts in the 0.4–0.6 range are ambiguous — consider manual review. A healthy pipeline should peak in the 0.8–1.0 bucket.",
+      "type": "barchart"
+    },
+
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 47 },
+      "id": 203,
+      "title": "🏷️  TECHNOLOGY DOMAIN ANALYSIS",
+      "type": "row"
+    },
+
+    {
+      "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "fixedColor": "#388bfd", "mode": "fixed" },
+          "custom": {
+            "axisBorderShow": true,
+            "axisColorMode": "text",
+            "axisLabel": "Post count",
+            "axisPlacement": "auto",
+            "fillOpacity": 85,
+            "gradientMode": "scheme",
+            "hideFrom": { "legend": false, "tooltip": false, "viz": false },
+            "lineWidth": 1,
+            "scaleDistribution": { "type": "linear" },
+            "thresholdsStyle": { "mode": "off" }
+          },
+          "mappings": [],
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "#388bfd", "value": null }] },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 9, "w": 8, "x": 0, "y": 48 },
+      "id": 23,
+      "options": {
+        "barRadius": 0.15,
+        "barWidth": 0.75,
+        "fullHighlight": true,
+        "groupWidth": 0.7,
+        "legend": { "displayMode": "table", "placement": "bottom", "showLegend": true, "calcs": ["sum"] },
+        "orientation": "horizontal",
+        "showValue": "always",
+        "stacking": "none",
+        "tooltip": { "mode": "multi", "sort": "desc" },
+        "xTickLabelRotation": -35,
+        "xTickLabelSpacing": 0,
+        "xTickLabelMaxLength": 20
+      },
+      "targets": [{
+        "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+        "format": "table", "rawQuery": true,
+        "rawSql": "SELECT tech_category, COUNT(*) AS \"Posts\" FROM bluesky_sentiment WHERE $__timeFilter(processed_at) AND tech_category IS NOT NULL GROUP BY tech_category ORDER BY \"Posts\" DESC LIMIT 15",
+        "refId": "A"
+      }],
+      "title": "Top 15 Tech Categories — by Volume",
+      "description": "Which technology domains are generating the most discussion in the selected window. Longer bars indicate higher community interest.",
+      "type": "barchart"
+    },
+
+    {
+      "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "fixedColor": "#d29922", "mode": "fixed" },
+          "custom": {
+            "axisBorderShow": true,
+            "axisColorMode": "text",
+            "axisLabel": "Avg sentiment score",
+            "axisPlacement": "auto",
+            "fillOpacity": 85,
+            "gradientMode": "scheme",
+            "hideFrom": { "legend": false, "tooltip": false, "viz": false },
+            "lineWidth": 1,
+            "scaleDistribution": { "type": "linear" },
+            "thresholdsStyle": { "mode": "off" }
+          },
+          "mappings": [],
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "#d29922", "value": null }] },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 9, "w": 8, "x": 8, "y": 48 },
+      "id": 24,
+      "options": {
+        "barRadius": 0.15,
+        "barWidth": 0.75,
+        "fullHighlight": true,
+        "groupWidth": 0.7,
+        "legend": { "displayMode": "table", "placement": "bottom", "showLegend": true, "calcs": ["mean"] },
+        "orientation": "horizontal",
+        "showValue": "always",
+        "stacking": "none",
+        "tooltip": { "mode": "multi", "sort": "desc" },
+        "xTickLabelRotation": -35,
+        "xTickLabelSpacing": 0,
+        "xTickLabelMaxLength": 20
+      },
+      "targets": [{
+        "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+        "format": "table", "rawQuery": true,
+        "rawSql": "SELECT tech_category, ROUND(AVG(sentiment_score)::numeric,4) AS \"Avg Score\" FROM bluesky_sentiment WHERE $__timeFilter(processed_at) AND tech_category IS NOT NULL GROUP BY tech_category ORDER BY \"Avg Score\" DESC LIMIT 15",
+        "refId": "A"
+      }],
+      "title": "Avg Sentiment Score — by Category",
+      "description": "Mean BERTweet score per tech domain. Top of list = most positively discussed; bottom = most negatively discussed. Pairs with the volume chart for full context.",
+      "type": "barchart"
+    },
+
+    {
+      "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "fixedColor": "#3fb950", "mode": "fixed" },
+          "custom": {
+            "axisBorderShow": true,
+            "axisColorMode": "text",
+            "axisLabel": "Post count",
+            "axisPlacement": "auto",
+            "fillOpacity": 85,
+            "gradientMode": "scheme",
+            "hideFrom": { "legend": false, "tooltip": false, "viz": false },
+            "lineWidth": 1,
+            "scaleDistribution": { "type": "linear" },
+            "thresholdsStyle": { "mode": "off" }
+          },
+          "mappings": [],
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "#3fb950", "value": null }] },
+          "unit": "short"
+        },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "Positive" }, "properties": [{ "id": "color", "value": { "fixedColor": "#3fb950", "mode": "fixed" } }] },
+          { "matcher": { "id": "byName", "options": "Neutral" },  "properties": [{ "id": "color", "value": { "fixedColor": "#58a6ff", "mode": "fixed" } }] },
+          { "matcher": { "id": "byName", "options": "Negative" }, "properties": [{ "id": "color", "value": { "fixedColor": "#f85149", "mode": "fixed" } }] }
+        ]
+      },
+      "gridPos": { "h": 9, "w": 8, "x": 16, "y": 48 },
+      "id": 25,
+      "options": {
+        "barRadius": 0.06,
+        "barWidth": 0.75,
+        "fullHighlight": true,
+        "groupWidth": 0.7,
+        "legend": { "displayMode": "table", "placement": "bottom", "showLegend": true, "calcs": ["sum", "mean", "max"] },
+        "orientation": "vertical",
+        "showValue": "auto",
+        "stacking": "normal",
+        "tooltip": { "mode": "multi", "sort": "desc" },
+        "xTickLabelRotation": -35,
+        "xTickLabelSpacing": 0,
+        "xTickLabelMaxLength": 20
+      },
+      "targets": [{
+        "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+        "format": "table", "rawQuery": true,
+        "rawSql": "SELECT tech_category, COUNT(*) FILTER(WHERE sentiment_category='positive') AS \"Positive\", COUNT(*) FILTER(WHERE sentiment_category='neutral') AS \"Neutral\", COUNT(*) FILTER(WHERE sentiment_category='negative') AS \"Negative\" FROM bluesky_sentiment WHERE $__timeFilter(processed_at) AND tech_category IS NOT NULL GROUP BY tech_category ORDER BY COUNT(*) DESC",
+        "refId": "A"
+      }],
+      "title": "Sentiment Breakdown by Category — Stacked",
+      "description": "Stacked bars show the positive/neutral/negative composition within each tech category. A mostly-red bar signals a category generating controversy or frustration.",
+      "type": "barchart"
+    },
+
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 57 },
+      "id": 204,
+      "title": "🏷️  HASHTAG & ACTIVITY PATTERNS",
+      "type": "row"
+    },
+
+    {
+      "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "fixedColor": "#388bfd", "mode": "fixed" },
+          "custom": {
+            "axisBorderShow": true,
+            "axisColorMode": "text",
+            "axisLabel": "Post count",
+            "axisPlacement": "auto",
+            "fillOpacity": 85,
+            "gradientMode": "scheme",
+            "hideFrom": { "legend": false, "tooltip": false, "viz": false },
+            "lineWidth": 1,
+            "scaleDistribution": { "type": "linear" },
+            "thresholdsStyle": { "mode": "off" }
+          },
+          "mappings": [],
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "#388bfd", "value": null }] },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 9, "w": 8, "x": 0, "y": 58 },
+      "id": 26,
+      "options": {
+        "barRadius": 0.15,
+        "barWidth": 0.75,
+        "fullHighlight": true,
+        "groupWidth": 0.7,
+        "legend": { "displayMode": "table", "placement": "bottom", "showLegend": true, "calcs": ["sum"] },
+        "orientation": "horizontal",
+        "showValue": "always",
+        "stacking": "none",
+        "tooltip": { "mode": "multi", "sort": "desc" },
+        "xTickLabelRotation": -35,
+        "xTickLabelSpacing": 0,
+        "xTickLabelMaxLength": 20
+      },
+      "targets": [{
+        "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+        "format": "table", "rawQuery": true,
+        "rawSql": "SELECT primary_hashtag, COUNT(*) AS \"Posts\" FROM bluesky_sentiment WHERE $__timeFilter(processed_at) AND primary_hashtag IS NOT NULL AND primary_hashtag!='' GROUP BY primary_hashtag ORDER BY \"Posts\" DESC LIMIT 15",
+        "refId": "A"
+      }],
+      "title": "Top 15 Hashtags — by Volume",
+      "description": "Most frequently used primary hashtags in the stream. These tags anchor the most-discussed conversations.",
+      "type": "barchart"
+    },
+
+    {
+      "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "fixedColor": "#58a6ff", "mode": "fixed" },
+          "custom": {
+            "axisBorderShow": true,
+            "axisColorMode": "text",
+            "axisLabel": "Post count",
+            "axisPlacement": "auto",
+            "fillOpacity": 85,
+            "gradientMode": "scheme",
+            "hideFrom": { "legend": false, "tooltip": false, "viz": false },
+            "lineWidth": 1,
+            "scaleDistribution": { "type": "linear" },
+            "thresholdsStyle": { "mode": "off" }
+          },
+          "mappings": [],
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "#58a6ff", "value": null }] },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 9, "w": 8, "x": 8, "y": 58 },
+      "id": 27,
+      "options": {
+        "barRadius": 0.15,
+        "barWidth": 0.75,
+        "fullHighlight": true,
+        "groupWidth": 0.7,
+        "legend": { "displayMode": "table", "placement": "bottom", "showLegend": true, "calcs": ["sum"] },
+        "orientation": "vertical",
+        "showValue": "always",
+        "stacking": "none",
+        "tooltip": { "mode": "multi", "sort": "desc" },
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0,
+        "xTickLabelMaxLength": 20
+      },
+      "targets": [{
+        "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+        "format": "table", "rawQuery": true,
+        "rawSql": "SELECT TO_CHAR(processed_at,'Dy') AS day_name, COUNT(*) AS \"Posts\" FROM bluesky_sentiment WHERE $__timeFilter(processed_at) GROUP BY EXTRACT(DOW FROM processed_at), TO_CHAR(processed_at,'Dy') ORDER BY EXTRACT(DOW FROM processed_at)",
+        "refId": "A"
+      }],
+      "title": "Activity by Day of Week",
+      "description": "Which days of the week attract the most Bluesky tech discussion. Useful for scheduling content or monitoring campaigns.",
+      "type": "barchart"
+    },
+
+    {
+      "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": { "hideFrom": { "legend": false, "tooltip": false, "viz": false } },
+          "mappings": [],
+          "unit": "short"
+        },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "AI / ML" },       "properties": [{ "id": "color", "value": { "fixedColor": "#f0883e", "mode": "fixed" } }] },
+          { "matcher": { "id": "byName", "options": "Web Dev" },       "properties": [{ "id": "color", "value": { "fixedColor": "#388bfd", "mode": "fixed" } }] },
+          { "matcher": { "id": "byName", "options": "Cloud" },         "properties": [{ "id": "color", "value": { "fixedColor": "#58a6ff", "mode": "fixed" } }] },
+          { "matcher": { "id": "byName", "options": "DevOps" },        "properties": [{ "id": "color", "value": { "fixedColor": "#3fb950", "mode": "fixed" } }] },
+          { "matcher": { "id": "byName", "options": "Security" },      "properties": [{ "id": "color", "value": { "fixedColor": "#f85149", "mode": "fixed" } }] },
+          { "matcher": { "id": "byName", "options": "Mobile" },        "properties": [{ "id": "color", "value": { "fixedColor": "#a371f7", "mode": "fixed" } }] },
+          { "matcher": { "id": "byName", "options": "Data" },          "properties": [{ "id": "color", "value": { "fixedColor": "#d29922", "mode": "fixed" } }] },
+          { "matcher": { "id": "byName", "options": "Gaming" },        "properties": [{ "id": "color", "value": { "fixedColor": "#db61a2", "mode": "fixed" } }] },
+          { "matcher": { "id": "byName", "options": "Blockchain" },    "properties": [{ "id": "color", "value": { "fixedColor": "#79c0ff", "mode": "fixed" } }] },
+          { "matcher": { "id": "byName", "options": "Hardware" },      "properties": [{ "id": "color", "value": { "fixedColor": "#7ee787", "mode": "fixed" } }] },
+          { "matcher": { "id": "byName", "options": "Programming" },   "properties": [{ "id": "color", "value": { "fixedColor": "#e3b341", "mode": "fixed" } }] },
+          { "matcher": { "id": "byName", "options": "Networking" },    "properties": [{ "id": "color", "value": { "fixedColor": "#56d364", "mode": "fixed" } }] },
+          { "matcher": { "id": "byName", "options": "General Tech" },  "properties": [{ "id": "color", "value": { "fixedColor": "#8b949e", "mode": "fixed" } }] }
+        ]
+      },
+      "gridPos": { "h": 9, "w": 8, "x": 16, "y": 58 },
+      "id": 28,
+      "options": {
+        "displayLabels": ["name", "percent"],
+        "legend": { "displayMode": "table", "placement": "right", "showLegend": true, "values": ["value", "percent"] },
+        "pieType": "pie",
+        "tooltip": { "mode": "multi", "sort": "desc" },
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "/^posts$/", "values": true }
+      },
+      "targets": [{
+        "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+        "format": "table", "rawQuery": true,
+        "rawSql": "SELECT tech_category AS category, COUNT(*) AS posts FROM bluesky_sentiment WHERE $__timeFilter(processed_at) AND tech_category IS NOT NULL GROUP BY tech_category ORDER BY posts DESC",
+        "refId": "A"
+      }],
+      "title": "Category Share — Proportional Mix",
+      "description": "Relative share of posts across all tech categories. Each category has a consistent colour used throughout the dashboard.",
+      "type": "piechart"
+    },
+
+    {
+      "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "custom": {
+            "align": "left",
+            "cellOptions": { "type": "auto" },
+            "filterable": true,
+            "inspect": false
+          },
+          "mappings": [],
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }] }
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "Posts" },
+            "properties": [
+              { "id": "custom.width", "value": 90 },
+              { "id": "custom.cellOptions", "value": { "type": "color-background", "mode": "gradient" } },
+              { "id": "thresholds", "value": { "mode": "absolute", "steps": [{ "color": "#1c2433", "value": null }, { "color": "#388bfd", "value": 10 }, { "color": "#a371f7", "value": 50 }] } }
+            ]
+          },
+          { "matcher": { "id": "byName", "options": "Avg Score" },    "properties": [{ "id": "custom.width", "value": 100 }, { "id": "decimals", "value": 3 }, { "id": "custom.cellOptions", "value": { "type": "color-text" } }, { "id": "thresholds", "value": { "mode": "absolute", "steps": [{ "color": "#f85149", "value": null }, { "color": "#d29922", "value": -0.05 }, { "color": "#3fb950", "value": 0.05 }] } }] },
+          { "matcher": { "id": "byName", "options": "Positive" },      "properties": [{ "id": "custom.width", "value": 80 }, { "id": "custom.cellOptions", "value": { "type": "color-text" } }, { "id": "color", "value": { "fixedColor": "#3fb950", "mode": "fixed" } }] },
+          { "matcher": { "id": "byName", "options": "Negative" },      "properties": [{ "id": "custom.width", "value": 80 }, { "id": "custom.cellOptions", "value": { "type": "color-text" } }, { "id": "color", "value": { "fixedColor": "#f85149", "mode": "fixed" } }] },
+          { "matcher": { "id": "byName", "options": "Author DID" },    "properties": [{ "id": "custom.width", "value": 320 }] }
+        ]
+      },
+      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 67 },
+      "id": 36,
+      "options": {
+        "cellHeight": "sm",
+        "footer": { "countRows": true, "fields": "", "reducer": ["sum"], "show": true },
+        "showHeader": true,
+        "sortBy": [{ "desc": true, "displayName": "Posts" }]
+      },
+      "targets": [{
+        "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+        "format": "table", "rawQuery": true,
+        "rawSql": "SELECT did AS \"Author DID\", COUNT(*) AS \"Posts\", ROUND(AVG(sentiment_score)::numeric,3) AS \"Avg Score\", COUNT(*) FILTER(WHERE sentiment_category='positive') AS \"Positive\", COUNT(*) FILTER(WHERE sentiment_category='negative') AS \"Negative\" FROM bluesky_sentiment WHERE $__timeFilter(processed_at) GROUP BY did ORDER BY \"Posts\" DESC LIMIT 20",
+        "refId": "A"
+      }],
+      "title": "Top 20 Most Active Authors",
+      "description": "Most prolific authors in the selected time window with their post volume, average sentiment score, and positive/negative split. Useful for identifying power users or potential spam accounts.",
+      "type": "table"
+    },
+
+    {
+      "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "fixedColor": "#d29922", "mode": "fixed" },
+          "custom": {
+            "axisBorderShow": true,
+            "axisColorMode": "text",
+            "axisLabel": "Avg sentiment score",
+            "axisPlacement": "auto",
+            "fillOpacity": 85,
+            "gradientMode": "scheme",
+            "hideFrom": { "legend": false, "tooltip": false, "viz": false },
+            "lineWidth": 1,
+            "scaleDistribution": { "type": "linear" },
+            "thresholdsStyle": { "mode": "off" }
+          },
+          "mappings": [],
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "#d29922", "value": null }] },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 9, "w": 12, "x": 12, "y": 67 },
+      "id": 37,
+      "options": {
+        "barRadius": 0.15,
+        "barWidth": 0.75,
+        "fullHighlight": true,
+        "groupWidth": 0.7,
+        "legend": { "displayMode": "table", "placement": "bottom", "showLegend": true, "calcs": ["mean"] },
+        "orientation": "horizontal",
+        "showValue": "always",
+        "stacking": "none",
+        "tooltip": { "mode": "multi", "sort": "desc" },
+        "xTickLabelRotation": -25,
+        "xTickLabelSpacing": 0,
+        "xTickLabelMaxLength": 20
+      },
+      "targets": [{
+        "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+        "format": "table", "rawQuery": true,
+        "rawSql": "SELECT primary_hashtag AS \"Hashtag\", ROUND(AVG(sentiment_score)::numeric,3) AS \"Avg Sentiment\" FROM bluesky_sentiment WHERE $__timeFilter(processed_at) AND primary_hashtag IS NOT NULL AND primary_hashtag!='' GROUP BY primary_hashtag HAVING COUNT(*)>=3 ORDER BY \"Avg Sentiment\" DESC LIMIT 15",
+        "refId": "A"
+      }],
+      "title": "Hashtag Sentiment Ranking  (≥ 3 posts)",
+      "description": "Average sentiment score per hashtag, ordered from most positive to most negative. Only hashtags with ≥ 3 posts are included to filter statistical noise.",
+      "type": "barchart"
+    },
+
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 76 },
+      "id": 205,
+      "title": "⏰  HOURLY BEHAVIOUR",
+      "type": "row"
+    },
+
+    {
+      "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "fixedColor": "#d29922", "mode": "fixed" },
+          "custom": {
+            "axisBorderShow": true,
+            "axisColorMode": "text",
+            "axisLabel": "Post count",
+            "axisPlacement": "auto",
+            "fillOpacity": 85,
+            "gradientMode": "scheme",
+            "hideFrom": { "legend": false, "tooltip": false, "viz": false },
+            "lineWidth": 1,
+            "scaleDistribution": { "type": "linear" },
+            "thresholdsStyle": { "mode": "off" }
+          },
+          "mappings": [],
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "#d29922", "value": null }] },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 77 },
+      "id": 29,
+      "options": {
+        "barRadius": 0.15,
+        "barWidth": 0.75,
+        "fullHighlight": true,
+        "groupWidth": 0.7,
+        "legend": { "displayMode": "table", "placement": "bottom", "showLegend": true, "calcs": ["sum"] },
+        "orientation": "vertical",
+        "showValue": "always",
+        "stacking": "none",
+        "tooltip": { "mode": "multi", "sort": "desc" },
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0,
+        "xTickLabelMaxLength": 20
+      },
+      "targets": [{
+        "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+        "format": "table", "rawQuery": true,
+        "rawSql": "SELECT LPAD(EXTRACT(HOUR FROM processed_at)::text,2,'0') AS hour, COUNT(*) AS \"Posts\" FROM bluesky_sentiment WHERE $__timeFilter(processed_at) GROUP BY 1 ORDER BY 1",
+        "refId": "A"
+      }],
+      "title": "Posting Activity by Hour of Day  (UTC)",
+      "description": "24-hour volume profile aggregated across all days in the window. Peaks reveal when the tech community is most active globally.",
+      "type": "barchart"
+    },
+
+    {
+      "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "fixedColor": "#3fb950", "mode": "fixed" },
+          "custom": {
+            "axisBorderShow": true,
+            "axisColorMode": "text",
+            "axisLabel": "Avg sentiment score",
+            "axisPlacement": "auto",
+            "fillOpacity": 85,
+            "gradientMode": "scheme",
+            "hideFrom": { "legend": false, "tooltip": false, "viz": false },
+            "lineWidth": 1,
+            "scaleDistribution": { "type": "linear" },
+            "thresholdsStyle": { "mode": "off" }
+          },
+          "mappings": [],
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "#3fb950", "value": null }] },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 77 },
+      "id": 30,
+      "options": {
+        "barRadius": 0.15,
+        "barWidth": 0.75,
+        "fullHighlight": true,
+        "groupWidth": 0.7,
+        "legend": { "displayMode": "table", "placement": "bottom", "showLegend": true, "calcs": ["mean"] },
+        "orientation": "vertical",
+        "showValue": "always",
+        "stacking": "none",
+        "tooltip": { "mode": "multi", "sort": "desc" },
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0,
+        "xTickLabelMaxLength": 20
+      },
+      "targets": [{
+        "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+        "format": "table", "rawQuery": true,
+        "rawSql": "SELECT LPAD(EXTRACT(HOUR FROM processed_at)::text,2,'0') AS hour, ROUND(AVG(sentiment_score)::numeric,4) AS \"Avg Sentiment\" FROM bluesky_sentiment WHERE $__timeFilter(processed_at) GROUP BY 1 ORDER BY 1",
+        "refId": "A"
+      }],
+      "title": "Avg Sentiment by Hour of Day",
+      "description": "Does mood change throughout the day? Morning optimism vs late-night negativity is a common pattern in social tech discourse.",
+      "type": "barchart"
+    },
+
+    {
+      "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "axisBorderShow": true,
+            "axisColorMode": "text",
+            "axisLabel": "Posts",
+            "axisPlacement": "auto",
+            "fillOpacity": 80,
+            "gradientMode": "none",
+            "hideFrom": { "legend": false, "tooltip": false, "viz": false },
+            "lineWidth": 1,
+            "scaleDistribution": { "type": "linear" },
+            "thresholdsStyle": { "mode": "off" }
+          },
+          "mappings": [],
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }] },
+          "unit": "short"
+        },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "Mon" }, "properties": [{ "id": "color", "value": { "fixedColor": "#388bfd", "mode": "fixed" } }] },
+          { "matcher": { "id": "byName", "options": "Tue" }, "properties": [{ "id": "color", "value": { "fixedColor": "#3fb950", "mode": "fixed" } }] },
+          { "matcher": { "id": "byName", "options": "Wed" }, "properties": [{ "id": "color", "value": { "fixedColor": "#d29922", "mode": "fixed" } }] },
+          { "matcher": { "id": "byName", "options": "Thu" }, "properties": [{ "id": "color", "value": { "fixedColor": "#a371f7", "mode": "fixed" } }] },
+          { "matcher": { "id": "byName", "options": "Fri" }, "properties": [{ "id": "color", "value": { "fixedColor": "#f0883e", "mode": "fixed" } }] },
+          { "matcher": { "id": "byName", "options": "Sat" }, "properties": [{ "id": "color", "value": { "fixedColor": "#58a6ff", "mode": "fixed" } }] },
+          { "matcher": { "id": "byName", "options": "Sun" }, "properties": [{ "id": "color", "value": { "fixedColor": "#8b949e", "mode": "fixed" } }] }
+        ]
+      },
+      "gridPos": { "h": 9, "w": 24, "x": 0, "y": 85 },
+      "id": 39,
+      "options": {
+        "barRadius": 0.08,
+        "barWidth": 0.9,
+        "fullHighlight": false,
+        "groupWidth": 0.75,
+        "legend": { "displayMode": "table", "placement": "right", "showLegend": true, "calcs": ["sum"] },
+        "orientation": "vertical",
+        "showValue": "never",
+        "stacking": "none",
+        "tooltip": { "mode": "multi", "sort": "desc" },
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0,
+        "xTickLabelMaxLength": 5
+      },
+      "targets": [{
+        "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+        "format": "table", "rawQuery": true,
+        "rawSql": "SELECT LPAD(EXTRACT(HOUR FROM processed_at)::text,2,'0') AS hour, COUNT(*) FILTER(WHERE EXTRACT(DOW FROM processed_at)=1) AS \"Mon\", COUNT(*) FILTER(WHERE EXTRACT(DOW FROM processed_at)=2) AS \"Tue\", COUNT(*) FILTER(WHERE EXTRACT(DOW FROM processed_at)=3) AS \"Wed\", COUNT(*) FILTER(WHERE EXTRACT(DOW FROM processed_at)=4) AS \"Thu\", COUNT(*) FILTER(WHERE EXTRACT(DOW FROM processed_at)=5) AS \"Fri\", COUNT(*) FILTER(WHERE EXTRACT(DOW FROM processed_at)=6) AS \"Sat\", COUNT(*) FILTER(WHERE EXTRACT(DOW FROM processed_at)=0) AS \"Sun\" FROM bluesky_sentiment WHERE $__timeFilter(processed_at) GROUP BY 1 ORDER BY 1",
+        "refId": "A"
+      }],
+      "title": "Activity Matrix — Hour of Day × Day of Week",
+      "description": "Grouped bar chart showing post volume for every hour of the day, with one bar per day of the week. Identifies recurring peak windows (e.g., Tue–Thu 14:00–16:00 UTC) and weekend quiet periods.",
+      "type": "barchart"
+    },
+
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 94 },
+      "id": 206,
+      "title": "🧪  ADVANCED NLP ANALYSIS",
+      "type": "row"
+    },
+
+    {
+      "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "fixedColor": "#f85149", "mode": "fixed" },
+          "custom": {
+            "axisBorderShow": true,
+            "axisColorMode": "text",
+            "axisLabel": "Std deviation (σ)",
+            "axisPlacement": "auto",
+            "fillOpacity": 85,
+            "gradientMode": "scheme",
+            "hideFrom": { "legend": false, "tooltip": false, "viz": false },
+            "lineWidth": 1,
+            "scaleDistribution": { "type": "linear" },
+            "thresholdsStyle": { "mode": "off" }
+          },
+          "mappings": [],
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "#f85149", "value": null }] },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 9, "w": 8, "x": 0, "y": 95 },
+      "id": 31,
+      "options": {
+        "barRadius": 0.15,
+        "barWidth": 0.75,
+        "fullHighlight": true,
+        "groupWidth": 0.7,
+        "legend": { "displayMode": "table", "placement": "bottom", "showLegend": true, "calcs": ["mean"] },
+        "orientation": "horizontal",
+        "showValue": "always",
+        "stacking": "none",
+        "tooltip": { "mode": "multi", "sort": "desc" },
+        "xTickLabelRotation": -35,
+        "xTickLabelSpacing": 0,
+        "xTickLabelMaxLength": 20
+      },
+      "targets": [{
+        "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+        "format": "table", "rawQuery": true,
+        "rawSql": "SELECT tech_category, ROUND(STDDEV(sentiment_score)::numeric,4) AS \"Polarization σ\" FROM bluesky_sentiment WHERE $__timeFilter(processed_at) AND tech_category IS NOT NULL GROUP BY tech_category ORDER BY \"Polarization σ\" DESC",
+        "refId": "A"
+      }],
+      "title": "Polarization Index — by Category  (σ)",
+      "description": "Standard deviation of sentiment scores per category. High σ = divided community opinion. Low σ = broad consensus. Compare with avg score to tell apart 'divisive' from 'uniformly negative'.",
+      "type": "barchart"
+    },
+
+    {
+      "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "fixedColor": "#a371f7", "mode": "fixed" },
+          "custom": {
+            "axisBorderShow": true,
+            "axisColorMode": "text",
+            "axisLabel": "Score",
+            "axisPlacement": "auto",
+            "fillOpacity": 75,
+            "gradientMode": "scheme",
+            "hideFrom": { "legend": false, "tooltip": false, "viz": false },
+            "lineWidth": 1,
+            "scaleDistribution": { "type": "linear" },
+            "thresholdsStyle": { "mode": "off" }
+          },
+          "mappings": [],
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "#a371f7", "value": null }] },
+          "unit": "short"
+        },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "BERTweet Raw" }, "properties": [{ "id": "color", "value": { "fixedColor": "#8b949e", "mode": "fixed" } }] },
+          { "matcher": { "id": "byName", "options": "Final + Slang" },"properties": [{ "id": "color", "value": { "fixedColor": "#388bfd", "mode": "fixed" } }] },
+          { "matcher": { "id": "byName", "options": "Slang Delta" },  "properties": [{ "id": "color", "value": { "fixedColor": "#a371f7", "mode": "fixed" } }] }
+        ]
+      },
+      "gridPos": { "h": 9, "w": 8, "x": 8, "y": 95 },
+      "id": 32,
+      "options": {
+        "barRadius": 0.1,
+        "barWidth": 0.75,
+        "fullHighlight": true,
+        "groupWidth": 0.7,
+        "legend": { "displayMode": "table", "placement": "bottom", "showLegend": true, "calcs": ["mean"] },
+        "orientation": "horizontal",
+        "showValue": "auto",
+        "stacking": "none",
+        "tooltip": { "mode": "multi", "sort": "desc" },
+        "xTickLabelRotation": -35,
+        "xTickLabelSpacing": 0,
+        "xTickLabelMaxLength": 20
+      },
+      "targets": [{
+        "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+        "format": "table", "rawQuery": true,
+        "rawSql": "SELECT tech_category, ROUND(AVG(model_score)::numeric,4) AS \"BERTweet Raw\", ROUND(AVG(sentiment_score)::numeric,4) AS \"Final + Slang\", ROUND(AVG(slang_boost)::numeric,4) AS \"Slang Delta\" FROM bluesky_sentiment WHERE $__timeFilter(processed_at) AND tech_category IS NOT NULL GROUP BY tech_category ORDER BY tech_category",
+        "refId": "A"
+      }],
+      "title": "Slang Adjustment Effect — by Category",
+      "description": "Grey = raw BERTweet score; Blue = final score after slang lexicon; Purple = net delta. Large purple bars indicate categories where tech slang significantly shifts the model's raw reading.",
+      "type": "barchart"
+    },
+
+    {
+      "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "axisBorderShow": true,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "Latency (seconds)",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 12,
+            "gradientMode": "scheme",
+            "hideFrom": { "legend": false, "tooltip": false, "viz": false },
+            "insertNulls": false,
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 4,
+            "scaleDistribution": { "type": "linear" },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": { "group": "A", "mode": "none" },
+            "thresholdsStyle": { "mode": "off" }
+          },
+          "mappings": [],
+          "unit": "s",
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }] }
+        },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "Avg Latency s" }, "properties": [{ "id": "color", "value": { "fixedColor": "#3fb950", "mode": "fixed" } }, { "id": "unit", "value": "s" }] },
+          { "matcher": { "id": "byName", "options": "p95 Latency s" }, "properties": [{ "id": "color", "value": { "fixedColor": "#d29922", "mode": "fixed" } }, { "id": "unit", "value": "s" }] }
+        ]
+      },
+      "gridPos": { "h": 9, "w": 8, "x": 16, "y": 95 },
+      "id": 33,
+      "options": {
+        "legend": { "calcs": ["mean", "max", "min", "last"], "displayMode": "table", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      },
+      "targets": [{
+        "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+        "format": "time_series", "rawQuery": true,
+        "rawSql": "SELECT date_trunc('hour',processed_at) AS time, AVG(EXTRACT(EPOCH FROM(processed_at-created_at))) AS \"Avg Latency s\", PERCENTILE_CONT(0.95) WITHIN GROUP(ORDER BY EXTRACT(EPOCH FROM(processed_at-created_at))) AS \"p95 Latency s\" FROM bluesky_sentiment WHERE $__timeFilter(processed_at) AND created_at IS NOT NULL AND processed_at - created_at BETWEEN INTERVAL '0 seconds' AND INTERVAL '1 hour' GROUP BY 1 ORDER BY 1",
+        "refId": "A"
+      }],
+      "title": "Pipeline Latency Over Time — Avg & p95",
+      "description": "End-to-end latency from post creation to scoring: average (green) and 95th percentile (amber). Diverging p95 with stable avg = latency spikes on a subset of posts.",
+      "type": "timeseries"
+    },
+
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 104 },
+      "id": 207,
+      "title": "🔴  MOST NEGATIVE POSTS",
+      "type": "row"
+    },
+
+    {
+      "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "custom": { "align": "left", "cellOptions": { "type": "auto" }, "filterable": true, "inspect": false },
+          "mappings": [],
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }] }
+        },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "rank" }, "properties": [{ "id": "custom.width", "value": 55 }, { "id": "custom.cellOptions", "value": { "type": "color-text" } }, { "id": "thresholds", "value": { "mode": "absolute", "steps": [{ "color": "#f85149", "value": null }, { "color": "#d29922", "value": 10 }, { "color": "#8b949e", "value": 20 }] } }] },
+          { "matcher": { "id": "byName", "options": "sentiment_score" }, "properties": [{ "id": "unit", "value": "short" }, { "id": "decimals", "value": 4 }, { "id": "custom.width", "value": 130 }, { "id": "custom.cellOptions", "value": { "type": "color-background", "mode": "basic" } }, { "id": "thresholds", "value": { "mode": "absolute", "steps": [{ "color": "#da3633", "value": null }, { "color": "#f85149", "value": -0.5 }, { "color": "#d29922", "value": -0.2 }] } }] },
+          { "matcher": { "id": "byName", "options": "sentiment_confidence" }, "properties": [{ "id": "unit", "value": "percentunit" }, { "id": "decimals", "value": 2 }, { "id": "custom.width", "value": 150 }, { "id": "custom.cellOptions", "value": { "type": "gauge", "mode": "lcd" } }, { "id": "thresholds", "value": { "mode": "absolute", "steps": [{ "color": "#d29922", "value": null }, { "color": "#f85149", "value": 0.6 }, { "color": "#da3633", "value": 0.85 }] } }] },
+          { "matcher": { "id": "byName", "options": "text" },            "properties": [{ "id": "custom.width", "value": 480 }] },
+          { "matcher": { "id": "byName", "options": "tech_category" },   "properties": [{ "id": "custom.width", "value": 140 }, { "id": "custom.cellOptions", "value": { "type": "color-text" } }, { "id": "color", "value": { "fixedColor": "#a371f7", "mode": "fixed" } }] },
+          { "matcher": { "id": "byName", "options": "slang_boost" },     "properties": [{ "id": "decimals", "value": 3 }, { "id": "custom.width", "value": 105 }] },
+          { "matcher": { "id": "byName", "options": "processed_at" },    "properties": [{ "id": "custom.width", "value": 175 }] },
+          { "matcher": { "id": "byName", "options": "primary_hashtag" }, "properties": [{ "id": "custom.width", "value": 135 }, { "id": "custom.cellOptions", "value": { "type": "color-text" } }, { "id": "color", "value": { "fixedColor": "#388bfd", "mode": "fixed" } }] }
+        ]
+      },
+      "gridPos": { "h": 12, "w": 24, "x": 0, "y": 105 },
+      "id": 34,
+      "options": {
+        "cellHeight": "sm",
+        "footer": { "countRows": true, "fields": "", "reducer": ["sum"], "show": true },
+        "showHeader": true,
+        "sortBy": [{ "desc": false, "displayName": "sentiment_score" }]
+      },
+      "targets": [{
+        "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+        "format": "table", "rawQuery": true,
+        "rawSql": "SELECT ROW_NUMBER() OVER(ORDER BY sentiment_score ASC) AS rank, processed_at, LEFT(text,200) AS text, ROUND(sentiment_score::numeric,4) AS sentiment_score, ROUND(sentiment_confidence::numeric,4) AS sentiment_confidence, ROUND(slang_boost::numeric,3) AS slang_boost, tech_category, primary_hashtag FROM bluesky_sentiment WHERE $__timeFilter(processed_at) ORDER BY sentiment_score ASC LIMIT 25",
+        "refId": "A"
+      }],
+      "title": "🔻  Most Negative Posts — Top 25  (ranked by BERTweet score ascending)",
+      "description": "The 25 posts with the lowest sentiment scores in the current window. Score cell colour intensity indicates severity. Use the confidence gauge to assess prediction reliability — low-confidence negatives warrant manual review.",
+      "type": "table"
+    },
+
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 117 },
+      "id": 208,
+      "title": "📋  RECENT ACTIVITY",
+      "type": "row"
+    },
+
+    {
+      "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "custom": { "align": "left", "cellOptions": { "type": "auto" }, "filterable": true, "inspect": false },
+          "mappings": [],
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }] }
+        },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "sentiment_category" }, "properties": [{ "id": "custom.cellOptions", "value": { "type": "color-background", "mode": "basic" } }, { "id": "mappings", "value": [{ "options": { "positive": { "color": "#3fb950", "index": 0, "text": "POSITIVE" } }, "type": "value" }, { "options": { "negative": { "color": "#f85149", "index": 1, "text": "NEGATIVE" } }, "type": "value" }, { "options": { "neutral": { "color": "#d29922", "index": 2, "text": "NEUTRAL" } }, "type": "value" }] }, { "id": "thresholds", "value": { "mode": "absolute", "steps": [{ "color": "transparent", "value": null }] } }] },
+          { "matcher": { "id": "byName", "options": "sentiment_score" },    "properties": [{ "id": "unit", "value": "short" }, { "id": "decimals", "value": 4 }, { "id": "custom.cellOptions", "value": { "type": "color-text" } }, { "id": "thresholds", "value": { "mode": "absolute", "steps": [{ "color": "#f85149", "value": null }, { "color": "#d29922", "value": -0.1 }, { "color": "#3fb950", "value": 0.1 }] } }] },
+          { "matcher": { "id": "byName", "options": "sentiment_confidence" }, "properties": [{ "id": "unit", "value": "percentunit" }, { "id": "decimals", "value": 2 }, { "id": "custom.cellOptions", "value": { "type": "gauge", "mode": "lcd" } }, { "id": "thresholds", "value": { "mode": "absolute", "steps": [{ "color": "#f85149", "value": null }, { "color": "#d29922", "value": 0.6 }, { "color": "#a371f7", "value": 0.85 }] } }] },
+          { "matcher": { "id": "byName", "options": "text" },            "properties": [{ "id": "custom.width", "value": 480 }] },
+          { "matcher": { "id": "byName", "options": "tech_category" },   "properties": [{ "id": "custom.cellOptions", "value": { "type": "color-text" } }, { "id": "color", "value": { "fixedColor": "#a371f7", "mode": "fixed" } }] },
+          { "matcher": { "id": "byName", "options": "primary_hashtag" }, "properties": [{ "id": "custom.cellOptions", "value": { "type": "color-text" } }, { "id": "color", "value": { "fixedColor": "#388bfd", "mode": "fixed" } }] },
+          { "matcher": { "id": "byName", "options": "processed_at" },    "properties": [{ "id": "custom.width", "value": 175 }] }
+        ]
+      },
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 118 },
+      "id": 35,
+      "options": {
+        "cellHeight": "sm",
+        "footer": { "countRows": false, "fields": "", "reducer": ["sum"], "show": false },
+        "showHeader": true,
+        "sortBy": [{ "desc": true, "displayName": "processed_at" }]
+      },
+      "targets": [{
+        "datasource": { "type": "postgres", "uid": "postgres-analytics" },
+        "format": "table", "rawQuery": true,
+        "rawSql": "SELECT processed_at, LEFT(text,120) AS text, sentiment_category, ROUND(sentiment_score::numeric,4) AS sentiment_score, ROUND(sentiment_confidence::numeric,4) AS sentiment_confidence, tech_category, primary_hashtag FROM bluesky_sentiment ORDER BY processed_at DESC LIMIT 100",
+        "refId": "A"
+      }],
+      "title": "Live Feed — Last 100 Posts  (newest first)",
+      "description": "Real-time scroll of the 100 most recently processed posts. Sentiment category cell is colour-coded green/amber/red. Refreshes every 30 s alongside the dashboard.",
+      "type": "table"
+    }
+
+  ],
+  "refresh": "30s",
+  "schemaVersion": 38,
+  "style": "dark",
+  "tags": ["bluesky", "sentiment", "realtime", "nlp", "bertweet"],
+  "templating": { "list": [] },
+  "time": { "from": "now-7d", "to": "now" },
+  "timepicker": {
+    "refresh_intervals": ["5s", "10s", "15s", "30s", "1m", "5m"],
+    "time_options": ["5m", "15m", "1h", "6h", "12h", "24h", "2d", "7d"]
+  },
+  "timezone": "browser",
+  "title": "Bluesky Stream Intelligence",
+  "uid": "bluesky-intelligence",
+  "version": 2,
+  "weekStart": ""
+}
