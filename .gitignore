@@ -81,6 +81,9 @@ project/target/
 .bloop/
 
 # LaTeX build artifacts
+*.tex
+*.cls
+*.pdf
 *.aux
 *.nav
 *.snm
